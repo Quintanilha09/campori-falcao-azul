@@ -9,11 +9,8 @@ function img(s){return '<img src="'+s+'" loading="lazy" alt="">'}
 var V={};
 
 V.inicio=function(){
- var e=get('edicao','');
- var d={alfa:['05/01, à 0h','quarta, 06/01','quinta, 07/01','08/01','04/01','5 a 10/01/2027'],omega:['12/01, à 0h','quarta, 13/01','quinta, 14/01','15/01','11/01','12 a 17/01/2027']}[e];
- var h=card('','<img src="logo_campori.jpg" alt="VI Campori Sul-Americano: Sempre Desbravador" style="margin:0">')+'<h2>Qual é a nossa edição?</h2><div class="seg"><button data-e="alfa" class="'+(e=='alfa'?'on':'')+'">Alfa</button><button data-e="omega" class="'+(e=='omega'?'on':'')+'">Ômega</button></div>';
- h+=d?card('Nossas datas',tb([['O quê','Quando'],['Campori',d[5]],['Portões abrem (não há entrada antes)',d[0]],['Todas as provas (UCB)',d[1]],['Projeto social, de manhã (só diretoria)',d[2]],['Investidura (noite)',d[3]],['Último dia para trocar nomes no SGC',d[4]]]))
-    :card('', 'Toque em Alfa ou Ômega para ver as datas do clube.','w');
+ var h=card('','<img src="logo_campori.jpg" alt="VI Campori Sul-Americano: Sempre Desbravador" style="margin:0">')+'<h2>Nossas datas (edição Alfa)</h2>';
+ h+=card('',tb([['O quê','Quando'],['Campori','5 a 10/01/2027'],['Portões abrem (não há entrada antes)','05/01, à 0h'],['Todas as provas (UCB)','quarta, 06/01'],['Projeto social, de manhã (só diretoria)','quinta, 07/01'],['Investidura (noite)','08/01'],['Último dia para trocar nomes no SGC','04/01']]));
  h+='<h2>Nossas áreas</h2><div class="g">'+card('','<b>7 × 17,5 m</b><span>acampamento</span>')+card('','<b>6 × 10 m</b><span>cozinha</span>')+card('','<b>3 m</b><span>altura máxima do portal</span>')+card('','<b>220 V</b><span>só na cozinha</span>')+'</div>';
  h+=card('Nunca esquecer',ul(['Desbravador nunca anda sozinho','Bíblia em todos os programas (há inspeção surpresa)','Capa de chuva sempre junto','Beber água, usar boné e protetor solar','Não perder a pulseira (outra custa R$ 50)','Ninguém sai do estádio durante a programação']),'w');
  h+=card('Local','Parque do Peão, Rodovia SP 326, km 428, Barretos/SP.');
@@ -84,7 +81,6 @@ function show(){
   if(p[2]){var go=function(){var el=$('p'+p[2]);if(el)el.scrollIntoView()};setTimeout(go,100);setTimeout(go,600)}
  }else{$('m').innerHTML=(V[tab]||V.inicio)();window.scrollTo(0,0)}
  [].forEach.call($('n').children,function(a){a.className=a.getAttribute('href')=='#'+(tab=='pontos'?'inicio':tab)?'on':''})}
-document.addEventListener('click',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-e');if(k){set('edicao',k);show()}});
 document.addEventListener('change',function(e){var k=e.target.getAttribute('data-k');if(k){set(k,e.target.checked?'1':'0');var y=window.scrollY;$('m').innerHTML=V.lista();window.scrollTo(0,y)}});
 document.addEventListener('input',function(e){if(e.target.id=='q'){set('q',e.target.value);$('r').innerHTML=busca(e.target.value)}});
 window.addEventListener('hashchange',show);show();
