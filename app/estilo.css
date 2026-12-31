@@ -268,3 +268,22 @@ label.rot.apertou{background:none;transform:none;filter:none}
 /* QR do clube no alto do Início */
 .qrclube{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;padding:13px;border-radius:16px;border:2px solid #ffffff66;background:none;color:#fff;font:inherit;font-weight:700}
 .qrclube svg{font-size:22px}
+
+/* inscritos */
+.pessoa{display:flex;align-items:center}
+.pessoa[hidden]{display:none}
+.pessoa+.pessoa{border-top:1px solid var(--line)}
+.pessoa .lin{flex:1;min-width:0;padding-right:8px}
+.pessoa small strong{color:#8A5B00;font-weight:600}
+.editar{flex:none;margin-right:12px;border:0;border-radius:10px;background:var(--tint);color:var(--royal);font:inherit;font-size:14px;font-weight:600;padding:9px 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.chips.filtro{margin-top:12px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;color:var(--royal);font:inherit;font-size:14px;font-weight:600;padding:7px 14px}
+.chip.on{background:var(--royal);border-color:var(--royal);color:#fff}
+.editar.apertou,.chip.apertou{transform:scale(.94);filter:brightness(.88)}
+textarea.campo{resize:vertical;min-height:180px;margin-top:4px}
+.tirar.azul{color:var(--royal)}
+.extra{display:flex;align-items:flex-start;border-top:1px solid var(--line)}
+.extra label{flex:1;min-width:0;border:0;overflow-wrap:anywhere}
+.extra>div{flex:none;padding:8px 14px 0 0}
+.extra .tirar{float:none}

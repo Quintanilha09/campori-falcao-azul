@@ -119,11 +119,35 @@ addEventListener('hashchange',fecharVideo);
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-video]');if(t){e.preventDefault();abrirVideo(t.getAttribute('data-video'))}});
 
 /* checklist */
+/* itens que o clube acrescenta: chave x:id|texto, marcação c:x:id */
+var rascItem='',editandoItem=null;
+function itensClube(){var r=doRoteiro();return Object.keys(r).filter(function(k){return r[k]&&k.indexOf('x:')===0}).map(function(k){var i=k.indexOf('|');return{k:k,id:k.slice(2,i),texto:k.slice(i+1)}}).sort(function(a,b){return a.id<b.id?-1:1})}
+function grupoClube(aberto){
+ var n=0,l=itensClube(),linhas=l.map(function(x){var k='c:x:'+x.id,c=get(k,'')=='1';if(c)n++;
+  return '<div class="extra"><label><input type="checkbox" data-k="'+k+'"'+(c?' checked':'')+'><span>'+limpo(x.texto)+(c&&quemMarcou(k)?'<small class="quem">'+limpo(quemMarcou(k))+'</small>':'')+'</span></label><div><button class="tirar azul" data-item="editar" data-k2="'+limpo(x.k)+'">Editar</button><button class="tirar" data-item="apagar" data-k2="'+limpo(x.k)+'">Apagar</button></div></div>'}).join('');
+ return{n:n,total:l.length,h:'<details data-i="x"'+(aberto?' open':'')+'><summary><div><b>Itens do clube</b><small>'+(l.length?n+' de '+l.length:'Acrescente o que faltar na lista')+'</small></div>'+seta+'</summary>'+linhas+
+  '<div class="dentro"><label class="rot">'+(editandoItem?'Editar item':'Novo item')+'<input class="campo" id="xtexto" maxlength="120" autocomplete="off" placeholder="Lona reserva" value="'+limpo(rascItem)+'"></label><button class="botao" data-item="salvar">'+(editandoItem?'Salvar alteração':'Adicionar item')+'</button>'+(editandoItem?'<button class="botao leve" data-item="cancelar">Cancelar</button>':'')+'</div></details>'}}
+function refazerLista(){var y=window.scrollY;$('m').innerHTML=V.lista();window.scrollTo(0,y)}
+function guardarItem(k,v){var r=doRoteiro();r[k]=v;gravarRoteiro(r);mudou({t:'i',k:k,v:v})}
+document.addEventListener('input',function(e){if(e.target.id==='xtexto')rascItem=e.target.value});
+document.addEventListener('click',function(e){
+ var t=e.target.closest&&e.target.closest('[data-item]');if(!t)return;
+ var q=t.getAttribute('data-item'),k=t.getAttribute('data-k2');
+ if(q==='salvar'){var texto=$('xtexto').value.replace(/\|/g,'/').trim();if(!texto){recado('Escreva o item.');return $('xtexto').focus()}
+  var id=editandoItem?editandoItem.slice(2,editandoItem.indexOf('|')):Date.now().toString(36)+Math.random().toString(36).slice(2,5),novo='x:'+id+'|'+texto;
+  if(editandoItem&&editandoItem!==novo)guardarItem(editandoItem,false);
+  guardarItem(novo,true);recado(editandoItem?'Item alterado.':'Item adicionado.');editandoItem=null;rascItem='';if(document.activeElement)document.activeElement.blur();refazerLista()}
+ else if(q==='editar'){editandoItem=k;rascItem=k.slice(k.indexOf('|')+1);refazerLista();$('xtexto').focus()}
+ else if(q==='cancelar'){editandoItem=null;rascItem='';refazerLista()}
+ else if(q==='apagar'){if(!t.dataset.certeza){t.dataset.certeza=1;t.textContent=ligado()?'Apagar para todos?':'Toque de novo';return}
+  guardarItem(k,false);if(editandoItem===k){editandoItem=null;rascItem=''}refazerLista();recado('Item apagado.')}
+});
 V.lista=function(){
  var tot=0,ok=0,h='';
  var op={};[].forEach.call(document.querySelectorAll('details[data-i][open]'),function(d){op[d.dataset.i]=1});
  LISTAS.forEach(function(g,i){var n=0,b=g[1].map(function(t){var k='c:'+g[0]+':'+t,c=get(k,'')=='1';tot++;if(c){ok++;n++}return '<label><input type="checkbox" data-k="'+k+'"'+(c?' checked':'')+'><span>'+t+(c&&quemMarcou(k)?'<small class="quem">'+limpo(quemMarcou(k))+'</small>':'')+'</span></label>'}).join('');
   h+='<details data-i="'+i+'"'+(op[i]?' open':'')+'><summary><div><b>'+g[0]+'</b><small>'+n+' de '+g[1].length+'</small><span class="barra"><i style="display:block;width:'+(100*n/g[1].length)+'%"></i></span></div>'+seta+'</summary>'+b+'</details>'});
+ var meus=grupoClube(op.x);tot+=meus.total;ok+=meus.n;h+=meus.h;
  var p=Math.round(100*ok/tot);
  return topo('Checklist','O que levar e preparar')+pag('<div style="height:14px"></div>'+caixa('<div class="geral"><div class="anel" style="--p:'+p+'"><span>'+p+'%</span></div><div><b>'+ok+' de '+tot+' itens prontos</b><br><small>'+(ligado()?'Lista da diretoria: todos veem as mesmas marcações.':'As marcações ficam salvas neste celular.')+'</small></div></div>')+cartaoBase()+h)};
 

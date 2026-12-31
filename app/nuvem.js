@@ -29,6 +29,9 @@ function mudou(op) {
   clearTimeout(espera); espera = setTimeout(sincronizar, 600);
 }
 
+/* itens que o clube acrescentou e já estão marcados neste celular */
+function marcasDoClube() { return itensClube().map(function (x) { return 'c:x:' + x.id; }).filter(function (k) { return get(k, '') === '1'; }); }
+
 /* Tudo o que já está neste celular, com data antiga: só entra se a nuvem ainda não tiver. */
 function doCelular(quem) {
   var ops = [];
@@ -38,6 +41,7 @@ function doCelular(quem) {
   lerCartoes().forEach(function (c) { ops.push({ t: 'c', qr: c.qr, nome: c.nome, info: c.info || '', em: 1, quem: quem }); });
   var rot = doRoteiro();
   Object.keys(rot).forEach(function (k) { if (rot[k]) ops.push({ t: 'i', k: k, v: true, em: 1, quem: quem }); });
+  marcasDoClube().forEach(function (k) { ops.push({ t: 'i', k: k, v: true, em: 1, quem: quem }); });
   return ops;
 }
 
@@ -65,7 +69,7 @@ function aplicar(d) {
   d.itens.forEach(function (i) {
     vistos[i.k] = 1;
     if (presaI[i.k]) return;
-    if (i.k.indexOf('r:') === 0) rot[i.k] = !!i.v; else set(i.k, i.v ? '1' : '0');
+    if (/^[rx]:/.test(i.k)) rot[i.k] = !!i.v; else set(i.k, i.v ? '1' : '0');
     b.meta[i.k] = { quem: i.quem, em: i.em };
   });
   Object.keys(rot).forEach(function (k) { if (rot[k] && !vistos[k] && !presaI[k]) b.fila.push({ t: 'i', k: k, v: true, em: 1, quem: b.quem }); });
@@ -90,6 +94,7 @@ function aplicar(d) {
       if (get(k, '') === '1' && !vistos[k] && !presaI[k]) b.fila.push({ t: 'i', k: k, v: true, em: 1, quem: b.quem });
     });
   });
+  marcasDoClube().forEach(function (k) { if (!vistos[k] && !presaI[k]) b.fila.push({ t: 'i', k: k, v: true, em: 1, quem: b.quem }); });
   var lista = Object.keys(cartoes).map(function (q) { return cartoes[q]; }), meu = get('meuqr', '');
   lista.sort(function (x, y) { return (y.qr === meu) - (x.qr === meu) || x.nome.localeCompare(y.nome, 'pt-BR'); });
   set('carteirinhas', JSON.stringify(lista));
@@ -102,7 +107,7 @@ function redesenhar(tudo) {
   var tab = (location.hash.slice(1) || 'inicio').split('/')[0];
   var a = document.activeElement;
   if (a && a.tagName === 'INPUT' && a.type !== 'checkbox') return;
-  if (tab === 'qr' && (novoQR || $('cart'))) return;
+  if (tab === 'qr' && (location.hash !== '#qr' || $('cart'))) return;
   if (tab === 'equipe' || (tudo && (tab === 'lista' || tab === 'qr' || tab === 'inicio' || tab === 'roteiro'))) { var y = window.scrollY; show(); window.scrollTo(0, y); }
   else { var s = $('estado'); if (s) s.textContent = textoEstado(); }
 }
