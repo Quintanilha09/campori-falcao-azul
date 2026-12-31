@@ -42,7 +42,7 @@ V.inicio=function(){
  var capa='<header class="capa"><div class="clube"><img src="logo_clube.jpg" alt="Logo do clube Falcão Azul"><div><b>Falcão Azul</b><span>Edição Alfa, Barretos 2027</span></div></div><img class="logo" src="logo_campori.webp" alt="VI Campori Sul-Americano: Sempre Desbravador">'+contagem()+'<a class="meuqr" href="#qr">'+icon('qr-code')+'Mostrar meu QR code</a></header>';
  var tempo=DATAS.map(function(d){var cl=d[0]<h?'foi':(!prox&&(prox=true)?'prox':'');return '<li class="'+cl+'"><time datetime="'+d[0]+'">'+d[1]+'<small>'+d[2]+'</small></time><div>'+d[3]+(d[4]?'<em>'+d[4]+'</em>':'')+'</div></li>'}).join('');
  var at=function(i,n,t,href){return '<a class="atalho" href="#'+href+'">'+icon(i+'-duotone')+'<b>'+n+'</b><span>'+t+'</span></a>'};
- return capa+pag('<div id="webslot"></div>'+
+ return capa+pag('<div id="webslot"></div>'+cartaoBase()+
  caixa(lin('warning','Boletim 4: o que mudou','Chegada, horários, saúde e saída','','#novo','o'))+
  h2('Nossas datas (edição Alfa)')+caixa('<ul class="tempo">'+tempo+'</ul>')+
  h2('Nossas áreas')+'<div class="grade">'+at('tent','7 × 17,5 m','acampamento','areas/acampamento')+at('cooking-pot','6 × 10 m','cozinha','areas/cozinha')+at('arrow-fat-lines-up','3 m','altura máxima do portal','areas/portal')+at('lightning','220 V','só na cozinha','areas/cozinha')+'</div>'+
@@ -101,17 +101,33 @@ V.regras=function(sub){
  }
  return topo('Regras','O que pode e o que não pode')+pag(h)};
 
+/* vídeos das provas */
+var VIDEOS={p1:'19 segundos',p2:'16 segundos',p3:'17 segundos',p4:'20 segundos',p5:'24 segundos',p6:'30 segundos'};
+function videoLinha(id,titulo,tempo){return '<button class="video" data-video="'+id+'" data-t="'+titulo+'"><span class="mini"><img src="videos/'+id+'.jpg" alt="" loading="lazy"><i>'+icon('play-fill')+'</i></span><span><b>'+titulo+'</b><small>'+tempo+'</small></span></button>'}
+function fecharVideo(){var v=$('filme');if(v){v.querySelector('video').pause();v.remove();document.body.style.overflow=''}}
+function abrirVideo(id){
+ fecharVideo();
+ var nome=id=='intro'?'Visão geral das provas':(PROVAS.filter(function(p){return p[0].toLowerCase()==id})[0]||[])[1]||'Vídeo';
+ var v=document.createElement('div');v.id='filme';v.setAttribute('role','dialog');v.setAttribute('aria-label',nome);
+ v.innerHTML='<header><b>'+nome+'</b><button data-fechar aria-label="Fechar">'+icon('x')+'</button></header><video src="videos/'+id+'.mp4" poster="videos/'+id+'.jpg" controls playsinline autoplay controlslist="nofullscreen nodownload"></video>';
+ document.body.appendChild(v);document.body.style.overflow='hidden';
+ try{history.pushState({filme:1},'')}catch(e){}
+ var t=v.querySelector('video').play();if(t&&t.catch)t.catch(function(){})}
+addEventListener('popstate',fecharVideo);
+addEventListener('hashchange',fecharVideo);
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-video]');if(t){e.preventDefault();abrirVideo(t.getAttribute('data-video'))}});
+
 /* checklist */
 V.lista=function(){
  var tot=0,ok=0,h='';
  var op={};[].forEach.call(document.querySelectorAll('details[data-i][open]'),function(d){op[d.dataset.i]=1});
- LISTAS.forEach(function(g,i){var n=0,b=g[1].map(function(t){var k='c:'+g[0]+':'+t,c=get(k,'')=='1';tot++;if(c){ok++;n++}return '<label><input type="checkbox" data-k="'+k+'"'+(c?' checked':'')+'><span>'+t+'</span></label>'}).join('');
+ LISTAS.forEach(function(g,i){var n=0,b=g[1].map(function(t){var k='c:'+g[0]+':'+t,c=get(k,'')=='1';tot++;if(c){ok++;n++}return '<label><input type="checkbox" data-k="'+k+'"'+(c?' checked':'')+'><span>'+t+(c&&quemMarcou(k)?'<small class="quem">'+limpo(quemMarcou(k))+'</small>':'')+'</span></label>'}).join('');
   h+='<details data-i="'+i+'"'+(op[i]?' open':'')+'><summary><div><b>'+g[0]+'</b><small>'+n+' de '+g[1].length+'</small><span class="barra"><i style="display:block;width:'+(100*n/g[1].length)+'%"></i></span></div>'+seta+'</summary>'+b+'</details>'});
  var p=Math.round(100*ok/tot);
- return topo('Checklist','O que levar e preparar')+pag('<div style="height:14px"></div>'+caixa('<div class="geral"><div class="anel" style="--p:'+p+'"><span>'+p+'%</span></div><div><b>'+ok+' de '+tot+' itens prontos</b><br><small>As marcações ficam salvas neste celular.</small></div></div>')+h)};
+ return topo('Checklist','O que levar e preparar')+pag('<div style="height:14px"></div>'+caixa('<div class="geral"><div class="anel" style="--p:'+p+'"><span>'+p+'%</span></div><div><b>'+ok+' de '+tot+' itens prontos</b><br><small>'+(ligado()?'Lista da diretoria: todos veem as mesmas marcações.':'As marcações ficam salvas neste celular.')+'</small></div></div>')+cartaoBase()+h)};
 
 /* provas */
-var PROVAS=[['P1','Sempre no Alvo','8 min por grupo','Clube em 6 grupos. 6 desbravadores, um por classe, recitam; atiradores de 10 a 15 anos.','Textos de cor e arco com ventosa.'],['P2','Sempre Rumo ao Alto','4 min','7 pessoas: uma de cada idade de 10 a 15 e um da diretoria (mais de 16).','Escalada. Pelo menos 5 dos 7 no topo.'],['P3','Labirinto das Classes','5 min','3 desbravadores.','Rastejo; ordem das classes no estilingue. Máximo com 5 esferas.'],['P4','Sempre Usando a Armadura','12 min','12 desbravadores: 1 içado e 11 nas cordas; depois o diretor no tanque.','Lugar de cada insígnia no uniforme (RUD).'],['P5','A Volta do Fiel e Verdadeiro','12 min','2 desbravadores de cada classe.','Requisitos da classe e 5 nós às cegas.'],['P6','Cross e Portas','10 + 10 min','Até 59 inscritos: 18 pessoas; 60 a 90: 36; acima de 90: 56.','Obstáculos e uma porta sorteada pela ordem de chegada. Treinar as seis.']];
+var PROVAS=[['P1','Sempre no Alvo','8 min por grupo','Clube em 6 grupos. 6 desbravadores, um por classe, recitam; atiradores de 10 a 15 anos.','Textos de cor e arco com ventosa. No último desafio, o acerto pode derrubar o diretor na água.'],['P2','Sempre Rumo ao Alto','4 min','7 pessoas: uma de cada idade de 10 a 15 e um da diretoria (mais de 16).','Escalada. Pelo menos 5 dos 7 no topo.'],['P3','Labirinto das Classes','5 min','3 desbravadores.','Rastejo; ordem das classes no estilingue. Máximo com 5 esferas.'],['P4','Sempre Usando a Armadura','12 min','12 desbravadores: 1 içado e 11 nas cordas; depois o diretor no tanque.','Lugar de cada insígnia no uniforme (RUD). Depois, os desbravadores enchem com bastão de água o recipiente que o diretor segura, até ele cair no tanque.'],['P5','A Volta do Fiel e Verdadeiro','12 min','2 desbravadores de cada classe.','Requisitos da classe e 5 nós às cegas.'],['P6','Cross e Portas','10 + 10 min','Até 59 inscritos: 18 pessoas; 60 a 90: 36; acima de 90: 56.','Obstáculos e uma porta sorteada pela ordem de chegada. Treinar as seis.']];
 var CLASSES=[['Amigo','#1D5FD1','azul'],['Companheiro','#D0342C','vermelho'],['Pesquisador','#2E8B57','verde'],['Pioneiro','#8A92A3','cinza'],['Excursionista','#7B1E3A','vinho'],['Guia','#F2B01E','amarelo']];
 function classe(i,h){var c=CLASSES[i];return det('<span class="cor" style="--c:'+c[1]+'"></span><div><b>'+c[0]+'</b><small>'+(10+i)+' anos</small></div>',h)}
 function treino(i,t,h){return det('<span class="ico">'+icon(i)+'</span><div><b>'+t+'</b></div>',h)}
@@ -120,8 +136,10 @@ V.provas=function(sub){
  sub=sub||'equipes';
  var h=abas([['provas','Provas'],['provas/estudo','Estudo (P1)'],['provas/treino','Treino']],sub=='equipes'?'provas':'provas/'+sub);
  if(sub=='equipes'){
-  h+=aviso('clock','','Todas num único dia, com tempo contado. Para o troféu: no mínimo 5 das 8 atividades (a P6 vale 2).')+h2('Quem escalar')+
-  PROVAS.map(function(p){return det('<span class="badge">'+p[0]+'</span><div><b>'+p[1]+'</b><small>'+p[2]+'</small></div>','<p><b>Equipe:</b> '+p[3]+'</p><p><b>Treinar:</b> '+p[4]+'</p>')}).join('')+
+  h+=aviso('clock','','Todas num único dia, com tempo contado. Para o troféu: no mínimo 5 das 8 atividades (a P6 vale 2). A oitava é o Desbrava Cross, que o Manual de Eventos não detalha.')+
+  h2('Vídeo: visão geral')+caixa(videoLinha('intro','Como funcionam as provas e o troféu','23 segundos'))+h2('Quem escalar')+
+  PROVAS.map(function(p){return det('<span class="badge">'+p[0]+'</span><div><b>'+p[1]+'</b><small>'+p[2]+'</small></div>',videoLinha(p[0].toLowerCase(),'Assistir à explicação',VIDEOS[p[0].toLowerCase()])+(p[0]=='P1'||p[0]=='P4'?'<p><small>O vídeo não mostra o final com o diretor na água. Está no texto abaixo.</small></p>':'')+'<p><b>Equipe:</b> '+p[3]+'</p><p><b>Treinar:</b> '+p[4]+'</p>')}).join('')+
+  '<p class="nota">Vídeos: perfil ScarfClub (@scarfclub_) no Instagram.</p>'+
   caixa(lin('files','Abrir o Manual de Eventos','','','#d/eventos'));
  }else if(sub=='estudo'){
   h+=h2('Estudo por classe')+
@@ -191,7 +209,7 @@ function show(){
  if(!V[tab])tab='inicio';
  $('m').innerHTML=V[tab](p[1]);
  var w=window.WEBBOX;if(w&&$('webslot'))$('webslot').appendChild(w);
- var ativo=tab=='pontos'||tab=='novo'?'inicio':tab=='d'?'docs':tab;
+ var ativo=tab=='pontos'||tab=='novo'||tab=='equipe'?'inicio':tab=='d'?'docs':tab;
  $('n').innerHTML=MENU.map(function(m){var on=m[0]==ativo;return '<a href="#'+m[0]+'"'+(on?' class="on" aria-current="page"':'')+'><i>'+icon(m[1]+(on?'-fill':''))+'</i>'+m[2]+'</a>'}).join('');
  window.scrollTo(0,guardaY||0);guardaY=null;
  if(tab=='d'&&p[2]){var go=function(){var el=$('p'+p[2]);if(el)el.scrollIntoView()};setTimeout(go,100);setTimeout(go,600)}}

@@ -1,4 +1,4 @@
-/* Carteirinhas: o QR code de cada pessoa. Fica salvo só neste aparelho; nada é enviado. */
+/* Carteirinhas: o QR code de cada pessoa. Ficam no aparelho; para quem entrou na base da diretoria, também na nuvem (nuvem.js). */
 var APK = +((navigator.userAgent.match(/CamporiApp\/(\d+)/) || [0, 0])[1]);
 var novoQR = null;  // QR lido do print, esperando o nome
 
@@ -17,21 +17,32 @@ V.qr = function () {
       '<input class="campo" id="qinfo" maxlength="60" placeholder="Unidade ou função (opcional)" aria-label="Unidade ou função" autocomplete="off">' +
       acao('salvar', 'Salvar carteirinha', 'check', 'botao') + acao('cancelar', 'Cancelar', '', 'botao leve') + '</div></div>';
   } else if (!a.length) {
-    h += '<div class="caixa"><div class="miolo txt"><b>Coloque seu QR code aqui</b>' +
-      ol(['No app oficial do Campori, abra a tela do seu QR code.', 'Tire um print dessa tela.', 'Volte aqui, toque no botão e escolha o print.']) +
+    h += cartaoBase() + '<div class="caixa"><div class="miolo txt"><b>Coloque o QR code aqui</b>' +
+      ol(['No app oficial do Campori, abra a tela do QR code.', 'Tire um print dessa tela.', 'Volte aqui, toque no botão e escolha o print.']) +
       acao('escolher', 'Escolher o print', 'image', 'botao') + '</div></div>';
   } else {
-    var p = a[0];
-    h += '<button class="cartao" data-qr="abrir" data-id="' + p.id + '"><div class="qr">' + desenhoQR(p.qr) + '</div><b>' + limpo(p.nome) + '</b>' +
+    var junto = ligado(), meu = get('meuqr', ''), p = junto ? a.filter(function (c) { return c.qr === meu; })[0] : a[0];
+    if (p) h += '<button class="cartao" data-qr="abrir" data-id="' + p.id + '"><div class="qr">' + desenhoQR(p.qr) + '</div><b>' + limpo(p.nome) + '</b>' +
       (p.info ? '<small>' + limpo(p.info) + '</small>' : '') + '<span>' + icon('magnifying-glass-plus') + 'Toque para mostrar em tela cheia</span></button>';
-    if (a.length > 1) h += h2('Outras pessoas') + caixa(a.slice(1).map(function (c) {
-      return '<button class="lin" data-qr="abrir" data-id="' + c.id + '"><span class="ico">' + icon('qr-code') + '</span><div><b>' + limpo(c.nome) + '</b>' + (c.info ? '<small>' + limpo(c.info) + '</small>' : '') + '</div>' + seta + '</button>';
-    }).join(''));
-    h += acao('escolher', 'Adicionar outra pessoa', 'plus', 'botao');
+    h += cartaoBase() + acao('escolher', 'Adicionar outra pessoa', 'plus', 'botao');
+    var outros = a.filter(function (c) { return c !== p; });
+    if (outros.length) {
+      h += h2((junto ? 'Carteirinhas da diretoria' : 'Outras pessoas') + ' (' + outros.length + ')') +
+        (outros.length > 6 ? '<div class="busca">' + icon('magnifying-glass') + '<input type="search" id="qp" placeholder="Buscar por nome ou unidade" aria-label="Buscar pessoa"></div>' : '') +
+        '<div id="pessoas">' + caixa(outros.map(function (c) {
+          return '<button class="lin" data-qr="abrir" data-id="' + c.id + '"><span class="ico">' + icon('qr-code') + '</span><div><b>' + limpo(c.nome) + '</b>' + (c.info ? '<small>' + limpo(c.info) + '</small>' : '') + '</div>' + seta + '</button>';
+        }).join('')) + '</div>';
+      if (junto && !p) h += '<p class="nota">Abra a sua e toque em “É a minha” para deixar em destaque neste celular.</p>';
+    }
   }
-  h += aviso('warning', '', 'Fica salvo só neste celular. Mantenha o app oficial instalado: é ele que vale se a portaria pedir.');
-  return topo('Carteirinha', 'Seu QR code, também sem internet') + pag(h);
+  h += aviso('warning', '', (ligado() ? 'Visível só para quem tem o código do clube.' : 'Fica salvo só neste celular.') + ' Mantenha o app oficial instalado: é ele que vale se a portaria pedir.');
+  return topo('Carteirinha', 'O QR code, também sem internet') + pag(h);
 };
+document.addEventListener('input', function (e) {
+  if (e.target.id !== 'qp') return;
+  var q = norm(e.target.value.trim());
+  [].forEach.call(document.querySelectorAll('#pessoas .lin'), function (l) { l.style.display = norm(l.textContent).indexOf(q) >= 0 ? '' : 'none'; });
+});
 
 var entrada = document.createElement('input');
 entrada.type = 'file'; entrada.accept = 'image/*'; entrada.hidden = true; entrada.id = 'print';
@@ -78,7 +89,7 @@ function abrirCartao(id) {
   var v = document.createElement('div'); v.id = 'cart'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Carteirinha');
   v.innerHTML = '<header>' + acao('fechar', '', 'x', '') + '</header><div class="meio"><div class="qr">' + desenhoQR(c.qr) + '</div><b>' + limpo(c.nome) + '</b>' +
     (c.info ? '<p>' + limpo(c.info) + '</p>' : '') + '<small>Falcão Azul, APS - UCB, edição Alfa</small></div><footer>' +
-    (a[0].id !== id ? acao('principal', 'Mostrar primeiro', 'star', 'botao leve', id) : '') + acao('apagar', 'Apagar', 'trash', 'botao leve perigo', id) + '</footer>';
+    ((ligado() ? c.qr !== get('meuqr', '') : a[0].id !== id) ? acao('principal', ligado() ? 'É a minha' : 'Mostrar primeiro', 'star', 'botao leve', id) : '') + acao('apagar', 'Apagar', 'trash', 'botao leve perigo', id) + '</footer>';
   document.body.appendChild(v); document.body.style.overflow = 'hidden';
   try { history.pushState({ cart: 1 }, ''); } catch (e) {}
   luz(true);
@@ -99,15 +110,16 @@ document.addEventListener('click', function (e) {
     if (!nome) { recado('Escreva o nome.'); return $('qnome').focus(); }
     var a = lerCartoes();
     a.push({ id: 'c' + Date.now().toString(36), nome: nome, info: $('qinfo').value.trim(), qr: novoQR });
-    if (gravarCartoes(a)) { novoQR = null; show(); recado('Carteirinha salva.'); }
+    if (gravarCartoes(a)) { var n = a[a.length - 1]; mudou({ t: 'c', qr: n.qr, nome: n.nome, info: n.info }); novoQR = null; show(); window.scrollTo(0, 0); recado('Carteirinha salva.'); }
   } else if (q === 'cancelar') { novoQR = null; show(); }
   else if (q === 'abrir') abrirCartao(id);
   else if (q === 'fechar') history.back();
   else if (q === 'principal') {
-    var l = lerCartoes(); l.sort(function (x, y) { return (y.id === id) - (x.id === id); });
+    var l = lerCartoes(); l.forEach(function (c) { if (c.id === id) set('meuqr', c.qr); }); l.sort(function (x, y) { return (y.id === id) - (x.id === id); });
     gravarCartoes(l); history.back(); show();
   } else if (q === 'apagar') {
-    if (!t.dataset.certeza) { t.dataset.certeza = 1; t.textContent = 'Toque de novo para apagar'; return; }
-    gravarCartoes(lerCartoes().filter(function (c) { return c.id !== id; })); history.back(); show();
+    if (!t.dataset.certeza) { t.dataset.certeza = 1; t.textContent = ligado() ? 'Toque de novo: apaga para todos' : 'Toque de novo para apagar'; return; }
+    var x = lerCartoes().filter(function (c) { return c.id === id; })[0];
+    gravarCartoes(lerCartoes().filter(function (c) { return c.id !== id; })); if (x) mudou({ t: 'c', qr: x.qr, apagado: true }); history.back(); show();
   }
 });

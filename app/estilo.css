@@ -185,3 +185,21 @@ button.lin.mapa{width:100%;text-align:left}
 .lin.mapa img{width:64px;height:64px;flex:none;border-radius:14px;border:1px solid var(--line);object-fit:cover}
 @media (max-width:359px){.abas a{font-size:13px;padding:9px 2px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* vídeos das provas */
+.video{display:flex;align-items:center;gap:14px;width:100%;padding:10px 0;border:0;background:none;font:inherit;color:inherit;text-align:left}
+.caixa>.video{padding:12px 16px}
+.video .mini{position:relative;flex:none;width:72px;height:86px;border-radius:12px;overflow:hidden;background:var(--tint)}
+.video .mini img{width:100%;height:100%;object-fit:cover;display:block}
+.video .mini i{position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;background:rgba(11,31,77,.82);display:grid;place-items:center}
+.video .mini i svg{width:16px;height:16px;fill:#fff}
+.video b{display:block;font-weight:600}
+.video small{display:block;color:var(--muted);font-size:14px}
+#filme{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column}
+#filme header{display:flex;align-items:center;gap:8px;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+#filme header b{flex:1;font-size:16px}
+#filme header button{width:44px;height:44px;border:0;border-radius:50%;background:#ffffff1f;color:#fff;display:grid;place-items:center}
+#filme header svg{width:22px;height:22px;fill:currentColor}
+#filme video{flex:1;min-height:0;width:100%;object-fit:contain;padding-bottom:env(safe-area-inset-bottom)}
+.quem{display:block;color:var(--muted);font-size:13px}
+.erro{color:var(--red);font-size:14px;margin:4px 0 0}

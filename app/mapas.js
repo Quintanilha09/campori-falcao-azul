@@ -1,15 +1,15 @@
 /* Mapas do parque (copiados do app oficial em 31/12/2026) e lojas da EXPO. */
 var MAPAS = [
   ['geral', 'Planta geral do VI Campori', 'Onde fica cada União', { w: 10800, h: 7670, base: 2160, t: 1024, n: [[1, 5400, 3835], [2, 10800, 7670]] }],
-  ['instituicoes', 'Instituições e parceiros', 'Berrantão'],
-  ['expo', 'EXPO Campori', 'Lojas por bloco e estande'],
-  ['quiosques', 'Quiosques de alimentação', '4 quiosques'],
-  ['central', 'Área Central', 'Praça, banheiros, TI, tesouraria'],
-  ['postos', 'Postos médicos', 'Hospital, farmácia e 10 postos'],
-  ['transito', 'Guia rodoviário e trânsito', 'Portões, rodoviárias e estacionamentos'],
-  ['transito_es', 'Guía de carreteras', 'O mesmo guia, em espanhol'],
-  ['transito_en', 'Highway guide', 'O mesmo guia, em inglês'],
-  ['desbravabus', 'Itinerário do DesbravaBus', 'Quarta a sábado, sai da Praça do Desbravador']
+  ['instituicoes', 'Instituições e parceiros', 'Berrantão', { w: 7000, h: 9888, base: 2160, t: 1024, n: [[1, 3500, 4944], [2, 7000, 9888]] }],
+  ['expo', 'EXPO Campori', 'Lojas por bloco e estande', { w: 7000, h: 9554, base: 2160, t: 1024, n: [[1, 3500, 4777], [2, 7000, 9554]] }],
+  ['quiosques', 'Quiosques de alimentação', '4 quiosques', { w: 7000, h: 5189, base: 2160, t: 1024, n: [[1, 3500, 2594], [2, 7000, 5189]] }],
+  ['central', 'Área Central', 'Praça, banheiros, TI, tesouraria', { w: 7000, h: 5100, base: 2160, t: 1024, n: [[1, 3500, 2550], [2, 7000, 5100]] }],
+  ['postos', 'Postos médicos', 'Hospital, farmácia e 10 postos', { w: 7000, h: 4964, base: 2160, t: 1024, n: [[1, 3500, 2482], [2, 7000, 4964]] }],
+  ['transito', 'Guia rodoviário e trânsito', 'Portões, rodoviárias e estacionamentos', { w: 7000, h: 4961, base: 2160, t: 1024, n: [[1, 3500, 2480], [2, 7000, 4961]] }],
+  ['transito_es', 'Guía de carreteras', 'O mesmo guia, em espanhol', { w: 7000, h: 5275, base: 2160, t: 1024, n: [[1, 3500, 2637], [2, 7000, 5275]] }],
+  ['transito_en', 'Highway guide', 'O mesmo guia, em inglês', { w: 7000, h: 4740, base: 2160, t: 1024, n: [[1, 3500, 2370], [2, 7000, 4740]] }],
+  ['desbravabus', 'Itinerário do DesbravaBus', 'Quarta a sábado, sai da Praça do Desbravador', { w: 7000, h: 4644, base: 2160, t: 1024, n: [[1, 3500, 2322], [2, 7000, 4644]] }]
 ];
 /* [nome, bloco, estandes] */
 var EXPO = [['3DBV','C e Q','18-19 e 118-119'],['3DRS','L','78'],['ADVEN Fashion','C','20-21'],['Advir7 personalizados','K','75'],['Aju 3D','G','51'],['Akka Supply','G','49-50'],['Arcakids','H','64'],['Arte com cordas','L','80'],['Bazar da Kombi Brindes','K','74'],['Bazar del pañolin','E','38-40'],['Bazar do Desbravador','A','1-8'],['Beteuniformes','C','17 e 24'],['Brindes e Artes','N','93-94'],['Chrisan','D e P','25-32, 105 e 112'],['Complexo das Camisetas','T','137-139 e 142-144'],['Conquis Design','L','79'],['Conquistiendas Peru','J','72'],['Dastribos LTDA','P','107-108'],['Desbrava Gift Loja de Personalizados DBV','P','106'],['Desbravacell','I','68'],['Desbravante','G','54-56'],['Desbravarte','H','62'],['Duramet','M','82-83'],['Eltz Celulares','J','71'],['Evolução Brindes & Personalizados','I','65'],['Gauterio','Q e S','116-117 e 129-136'],['Gripa Nautica/Gripa Tents','G','52'],['iD Mission Wear','N','89-91'],['Idealizze','I','66'],['Ipromove','M e O','86-87 e 97-104'],['Lenço Amarelo','R','126-127'],['Maranatha','C','22-23'],['Mario Estampas','G','53'],['Metal Color','H e N','58-59 e 95-96'],['Mundoconquist','E e M','36 e 85'],['Museu Internacional dos Desbravadores','Q','113 e 120'],['Papelana personalizados','E','37'],['Pedrito','T','140-141'],['Personal Vip Loja','Q','114-115'],['Pinfinder','F','41-48'],['Print','B','9-16'],['Recursos para Guia Mayor','H','57'],['Santtiago','R','121-122 e 128'],['Seven','E','33-34'],['Seven Camp','M','84'],['Seven studio digital','H','63'],['Teo / Teofinho','E','35'],['TIM','J','70'],['Titular Social Club','L','77'],['Toque de arte','K','73'],['Total Club - Peru Pins','P e R','109-110 e 123'],['Tribo 3D','I','67'],['UNASP','H','60-61'],['Vela Style','M','81 e 88'],['Vesty+Uniformes','K','76'],['VOCKES 3D','N e P','92 e 111'],['Yakuecuador','J','69']];
