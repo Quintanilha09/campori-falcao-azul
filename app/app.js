@@ -11,7 +11,7 @@ var V={};
 V.inicio=function(){
  var e=get('edicao','');
  var d={alfa:['05/01, à 0h','quarta, 06/01','quinta, 07/01','08/01','04/01','5 a 10/01/2027'],omega:['12/01, à 0h','quarta, 13/01','quinta, 14/01','15/01','11/01','12 a 17/01/2027']}[e];
- var h='<h2>Qual é a nossa edição?</h2><div class="seg"><button data-e="alfa" class="'+(e=='alfa'?'on':'')+'">Alfa</button><button data-e="omega" class="'+(e=='omega'?'on':'')+'">Ômega</button></div>';
+ var h=card('','<img src="logo_campori.jpg" alt="VI Campori Sul-Americano: Sempre Desbravador" style="margin:0">')+'<h2>Qual é a nossa edição?</h2><div class="seg"><button data-e="alfa" class="'+(e=='alfa'?'on':'')+'">Alfa</button><button data-e="omega" class="'+(e=='omega'?'on':'')+'">Ômega</button></div>';
  h+=d?card('Nossas datas',tb([['O quê','Quando'],['Campori',d[5]],['Portões abrem (não há entrada antes)',d[0]],['Todas as provas (UCB)',d[1]],['Projeto social, de manhã (só diretoria)',d[2]],['Investidura (noite)',d[3]],['Último dia para trocar nomes no SGC',d[4]]]))
     :card('', 'Toque em Alfa ou Ômega para ver as datas do clube.','w');
  h+='<h2>Nossas áreas</h2><div class="g">'+card('','<b>7 × 17,5 m</b><span>acampamento</span>')+card('','<b>6 × 10 m</b><span>cozinha</span>')+card('','<b>3 m</b><span>altura máxima do portal</span>')+card('','<b>220 V</b><span>só na cozinha</span>')+'</div>';
