@@ -2,11 +2,10 @@
 (function () {
   if (!/^https?:$/.test(location.protocol)) return;
   var box = document.createElement('div');
-  box.className = 'c w'; box.style.margin = '12px 12px 0';
-  var m = document.getElementById('m'); m.parentNode.insertBefore(box, m);
-  function ver() { box.style.display = /^(#inicio)?$/.test(location.hash) ? '' : 'none'; }
-  addEventListener('hashchange', ver); ver();
-  function diz(t) { box.innerHTML = t; }
+  box.className = 'aviso web';
+  window.WEBBOX = box;  // o app.js coloca o aviso na tela Início
+  var slot = document.getElementById('webslot'); if (slot) slot.appendChild(box);
+  function diz(t) { box.innerHTML = '<div>' + t + '</div>'; }
   if (!('serviceWorker' in navigator)) return diz('Este navegador não guarda o conteúdo. No iPhone, abra pelo Safari.');
 
   var instalado = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
