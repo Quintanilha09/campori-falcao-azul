@@ -43,16 +43,17 @@ V.inicio=function(){
  var at=function(i,n,t,href){return '<a class="atalho" href="#'+href+'">'+icon(i+'-duotone')+'<b>'+n+'</b><span>'+t+'</span></a>'};
  return capa+pag('<div id="webslot"></div>'+
  h2('Nossas datas (edição Alfa)')+caixa('<ul class="tempo">'+tempo+'</ul>')+
- h2('Nossas áreas')+'<div class="grade">'+at('tent','7 × 17,5 m','acampamento','areas')+at('cooking-pot','6 × 10 m','cozinha','areas/cozinha')+at('arrow-fat-lines-up','3 m','altura máxima do portal','areas/portal')+at('lightning','220 V','só na cozinha','areas/cozinha')+'</div>'+
+ h2('Nossas áreas')+'<div class="grade">'+at('tent','7 × 17,5 m','acampamento','areas/acampamento')+at('cooking-pot','6 × 10 m','cozinha','areas/cozinha')+at('arrow-fat-lines-up','3 m','altura máxima do portal','areas/portal')+at('lightning','220 V','só na cozinha','areas/cozinha')+'</div>'+
  h2('Nunca esquecer')+caixa(lin('users-three','Desbravador nunca anda sozinho')+lin('book-open','Bíblia em todos os programas','Há inspeção surpresa')+lin('cloud-rain','Capa de chuva sempre junto')+lin('drop','Beber água, usar boné e protetor solar')+lin('identification-badge','Não perder a pulseira','Outra custa R$ 50')+lin('sign-out','Ninguém sai do estádio durante a programação'))+
- h2('Mais')+caixa(lin('trophy','Ver a pontuação','5.000 pontos mais 550 de bônus','','#pontos','o')+lin('map-pin','Local','Parque do Peão, Rodovia SP 326, km 428, Barretos/SP'))+
+ h2('Mais')+caixa(lin('map-trifold','Mapas do parque','Portões, postos médicos, ônibus e lojas','','#areas')+lin('trophy','Ver a pontuação','5.000 pontos mais 550 de bônus','','#pontos','o')+lin('map-pin','Local','Parque do Peão, Rodovia SP 326, km 428, Barretos/SP'))+
  caixa('<div class="miolo"><b>Atualizações</b><p>Versão '+VERSAO+'. Com internet, o aplicativo se atualiza sozinho ao abrir.</p>'+NOVIDADE+'<a class="botao" href="app://atualizar">'+icon('arrows-clockwise')+'Procurar atualização agora</a></div>'))};
 
 /* áreas */
 V.areas=function(sub){
- sub=sub||'acampamento';
- var h=abas([['areas','Acampamento'],['areas/portal','Portal'],['areas/cozinha','Cozinha']],sub=='acampamento'?'areas':'areas/'+sub);
- if(sub=='acampamento'){
+ sub=sub||'parque';
+ var h=abas([['areas','Parque'],['areas/acampamento','Acampamento'],['areas/portal','Portal'],['areas/cozinha','Cozinha']],sub=='parque'?'areas':'areas/'+sub);
+ if(sub=='parque'){h+=parque()}
+ else if(sub=='acampamento'){
   h+=caixa(foto('map_camp.jpg','Planta do acampamento com o nosso lote em amarelo'))+'<p class="nota">Nosso lote, de 7 × 17,5 m, está em amarelo.</p>'+
   h2('O que montar (até 140 pontos)')+caixa([['Portal ecológico',10],['Demarcação e sinalização',10],['Bandeiras Desbravadores e clube',5],['Barracas alinhadas e Bíblia no colchão',10],['2 móveis com pioneirias',5],['Banquinhos para todos',10],['História do clube em fotos',5],['Quadro de nós',5],['Água para beber',10],['Primeiros socorros',10],['Extintor',5],['Local para lixo',10],['Organização',5],['Higiene',5],['Limpeza no encerramento',25],['Tudo pronto na Abertura',10]].map(function(r){return lin('',r[0],'','<span class="pt">'+r[1]+'</span>')}).join(''))+
   aviso('warning','Também','Lugar para sapatos, varal próprio e um segurança exclusivo do clube (maior de 18).');
@@ -67,7 +68,7 @@ V.areas=function(sub){
   h2('Cardápio: não servir')+marcas(['Café, chá preto, chimarrão, refrigerante, bebida alcoólica e banha','Evitar fritura, temperos prontos, pimenta, mostarda e vinagre'],'prohibit','r')+
   aviso('coffee','','Cevada solúvel substitui o café.');
  }
- return topo('Áreas','O que montar em cada lote')+pag(h)};
+ return topo('Mapas','O parque e os nossos lotes')+pag(h)};
 
 /* regras */
 V.regras=function(sub){
@@ -165,19 +166,8 @@ V.docs=function(){return topo('Documentos','Os arquivos oficiais, com busca')+pa
 V.d=function(id){var d=DOCS.filter(function(d){return d.id==id})[0];if(!d)return V.docs();
  return topo(d.t,'Toque numa página para ampliar',['#docs','Documentos'])+pag(botao(d.id)+'<div style="height:14px"></div>'+d.p.map(function(s,i){return '<div class="folha" id="p'+i+'">'+caixa(foto(s,'Página '+(i+1)))+'<p class="nota">Página '+(i+1)+' de '+d.p.length+'</p></div>'}).join(''))};
 
-/* ampliar imagem */
-var zoom=1;
-function aplicar(){var v=$('ver');if(!v)return;var r=v.querySelector('.rola'),i=r.querySelector('img'),cx=(r.scrollLeft+r.clientWidth/2)/r.scrollWidth,cy=(r.scrollTop+r.clientHeight/2)/r.scrollHeight;
- i.style.width=(r.clientWidth*zoom)+'px';r.scrollLeft=cx*r.scrollWidth-r.clientWidth/2;r.scrollTop=cy*r.scrollHeight-r.clientHeight/2}
-function abrir(s){var v=document.createElement('div');v.id='ver';v.setAttribute('role','dialog');v.setAttribute('aria-label','Imagem ampliada');
- v.innerHTML='<header><button data-zm="-1" aria-label="Diminuir">'+icon('magnifying-glass-minus')+'</button><button data-zm="1" aria-label="Aumentar">'+icon('magnifying-glass-plus')+'</button><button data-fechar aria-label="Fechar">'+icon('x')+'</button></header><div class="rola"><img src="'+s+'" alt=""></div>';
- document.body.appendChild(v);document.body.style.overflow='hidden';zoom=1.8;var i=v.querySelector('img');i.onload=aplicar;aplicar();
- try{history.pushState({ver:1},'')}catch(e){}}
-function fechar(){var v=$('ver');if(v){v.remove();document.body.style.overflow=''}}
-addEventListener('popstate',fechar);
-
 /* navegação */
-var MENU=[['inicio','tent','Início'],['areas','map-trifold','Áreas'],['regras','shield-warning','Regras'],['qr','qr-code','QR'],['lista','check-square','Lista'],['provas','target','Provas'],['docs','files','Docs']];
+var MENU=[['inicio','tent','Início'],['areas','map-trifold','Mapas'],['regras','shield-warning','Regras'],['qr','qr-code','QR'],['lista','check-square','Lista'],['provas','target','Provas'],['docs','files','Docs']];
 var guardaY=null;
 function show(){
  fechar();
@@ -192,8 +182,8 @@ function show(){
 document.addEventListener('click',function(e){
  var t=e.target.closest&&e.target.closest('[data-z],[data-zm],[data-fechar],[data-troca],[data-baixar]');if(!t)return;
  if(t.hasAttribute('data-baixar'))baixar(t.getAttribute('data-baixar'));
- else if(t.hasAttribute('data-z'))abrir(t.getAttribute('data-z'));
- else if(t.hasAttribute('data-zm')){zoom=Math.min(5,Math.max(1,zoom*(t.getAttribute('data-zm')=='1'?1.4:1/1.4)));aplicar()}
+ else if(t.hasAttribute('data-z'))abrir(t.getAttribute('data-z'),t.getAttribute('data-t'));
+ else if(t.hasAttribute('data-zm')){zoomEm(t.getAttribute('data-zm')=='1'?1.6:1/1.6,Z.area.clientWidth/2,Z.area.clientHeight/2)}
  else if(t.hasAttribute('data-fechar'))history.back();
  else guardaY=Math.min(window.scrollY,document.querySelector('.topo').offsetHeight)});
 document.addEventListener('change',function(e){var k=e.target.getAttribute('data-k');if(k){set(k,e.target.checked?'1':'0');var y=window.scrollY;$('m').innerHTML=V.lista();window.scrollTo(0,y)}});

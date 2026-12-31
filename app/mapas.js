@@ -1,0 +1,43 @@
+/* Mapas do parque (copiados do app oficial em 31/12/2026) e lojas da EXPO. */
+var MAPAS = [
+  ['geral', 'Planta geral do VI Campori', 'Onde fica cada União'],
+  ['instituicoes', 'Instituições e parceiros', 'Berrantão'],
+  ['expo', 'EXPO Campori', 'Lojas por bloco e estande'],
+  ['quiosques', 'Quiosques de alimentação', '4 quiosques'],
+  ['central', 'Área Central', 'Praça, banheiros, TI, tesouraria'],
+  ['postos', 'Postos médicos', 'Hospital, farmácia e 10 postos'],
+  ['transito', 'Guia rodoviário e trânsito', 'Portões, rodoviárias e estacionamentos'],
+  ['transito_es', 'Guía de carreteras', 'O mesmo guia, em espanhol'],
+  ['transito_en', 'Highway guide', 'O mesmo guia, em inglês'],
+  ['desbravabus', 'Itinerário do DesbravaBus', 'Pontos e sentido do ônibus']
+];
+/* [nome, bloco, estandes] */
+var EXPO = [['3DBV','C e Q','18-19 e 118-119'],['3DRS','L','78'],['ADVEN Fashion','C','20-21'],['Advir7 personalizados','K','75'],['Aju 3D','G','51'],['Akka Supply','G','49-50'],['Arcakids','H','64'],['Arte com cordas','L','80'],['Bazar da Kombi Brindes','K','74'],['Bazar del pañolin','E','38-40'],['Bazar do Desbravador','A','1-8'],['Beteuniformes','C','17 e 24'],['Brindes e Artes','N','93-94'],['Chrisan','D e P','25-32, 105 e 112'],['Complexo das Camisetas','T','137-139 e 142-144'],['Conquis Design','L','79'],['Conquistiendas Peru','J','72'],['Dastribos LTDA','P','107-108'],['Desbrava Gift Loja de Personalizados DBV','P','106'],['Desbravacell','I','68'],['Desbravante','G','54-56'],['Desbravarte','H','62'],['Duramet','M','82-83'],['Eltz Celulares','J','71'],['Evolução Brindes & Personalizados','I','65'],['Gauterio','Q e S','116-117 e 129-136'],['Gripa Nautica/Gripa Tents','G','52'],['iD Mission Wear','N','89-91'],['Idealizze','I','66'],['Ipromove','M e O','86-87 e 97-104'],['Lenço Amarelo','R','126-127'],['Maranatha','C','22-23'],['Mario Estampas','G','53'],['Metal Color','H e N','58-59 e 95-96'],['Mundoconquist','E e M','36 e 85'],['Museu Internacional dos Desbravadores','Q','113 e 120'],['Papelana personalizados','E','37'],['Pedrito','T','140-141'],['Personal Vip Loja','Q','114-115'],['Pinfinder','F','41-48'],['Print','B','9-16'],['Recursos para Guia Mayor','H','57'],['Santtiago','R','121-122 e 128'],['Seven','E','33-34'],['Seven Camp','M','84'],['Seven studio digital','H','63'],['Teo / Teofinho','E','35'],['TIM','J','70'],['Titular Social Club','L','77'],['Toque de arte','K','73'],['Total Club - Peru Pins','P e R','109-110 e 123'],['Tribo 3D','I','67'],['UNASP','H','60-61'],['Vela Style','M','81 e 88'],['Vesty+Uniformes','K','76'],['VOCKES 3D','N e P','92 e 111'],['Yakuecuador','J','69']];
+/* [nome, quiosque, estande] */
+var QUIOSQUES = [['Pastelaria Smoler',1,1],['Tutty Mellow',1,2],['Açaí do Nan',1,3],['Carvalho Soluções Comerciais',2,1],['Evulion',2,2],['Papito Churros',2,3],['Sorvetes Bela Vista',2,4],['Bazar da Kombi Brindes',3,1],['Açaí do Ari',3,2],['R & A Fábrica de Salgados',3,3],['Zona Frappe',3,4],['JL Foods',4,1],['Club House Açaí',4,2],['Sorvetes Caprichado',4,3],['Terra Brasil Doces',4,4]];
+
+function lojas(q) {
+  q = norm(q.trim());
+  if (q.length < 2) return '';
+  var o = '';
+  EXPO.forEach(function (l) { if (norm(l[0]).indexOf(q) >= 0) o += lin('storefront', l[0], 'EXPO: bloco ' + l[1] + ', estande ' + l[2]); });
+  QUIOSQUES.forEach(function (l) { if (norm(l[0]).indexOf(q) >= 0) o += lin('cooking-pot', l[0], 'Quiosque ' + l[1] + ', estande ' + l[2], '', '', 'o'); });
+  return o ? caixa(o) : aviso('magnifying-glass', 'Nada encontrado', 'Tente parte do nome, como açaí ou seven.');
+}
+function parque() {
+  return h2('Para a UCB, nossa União') +
+    caixa(lin('bus', 'Entrar pelo Portão G', 'É o portão da UCB, USB, UNoB e hispanos') +
+      lin('map-pin', 'Rodoviária 8', 'É a rodoviária da UCB') +
+      lin('first-aid', 'Posto médico 2', 'Dentro da área da UCB, marcado como 16h', '', '', 'r') +
+      lin('first-aid', 'Posto médico 3, 24h', 'Na divisa da UCB com a USB, perto do Staff Camping', '', '', 'r')) +
+    h2('Mapas') + '<p class="nota">Toque para abrir. Use dois dedos, ou toque duas vezes, para dar zoom.</p>' +
+    caixa(MAPAS.map(function (m) {
+      return '<button class="lin mapa" data-z="mapas/' + m[0] + '.jpg" data-t="' + m[1] + '"><img src="mapas/m_' + m[0] + '.jpg" alt="" loading="lazy"><div><b>' + m[1] + '</b><small>' + m[2] + '</small></div>' + seta + '</button>';
+    }).join('')) +
+    h2('Achar loja ou comida') +
+    '<div class="busca">' + icon('magnifying-glass') + '<input type="search" id="qm" aria-label="Buscar loja na EXPO ou nos quiosques" placeholder="Buscar (ex.: açaí)"></div><div id="rm"></div>' +
+    caixa(det('<div><b>Todas as lojas da EXPO</b></div>', ul(EXPO.map(function (l) { return '<b>' + l[0] + '</b>: bloco ' + l[1] + ', ' + l[2]; }))) +
+      det('<div><b>Todos os quiosques</b></div>', ul(QUIOSQUES.map(function (l) { return '<b>' + l[0] + '</b>: quiosque ' + l[1] + ', estande ' + l[2]; })))) +
+    aviso('warning', '', 'Mapas copiados do app oficial em 31/12. São ilustrativos e podem mudar.');
+}
+document.addEventListener('input', function (e) { if (e.target.id === 'qm') $('rm').innerHTML = lojas(e.target.value); });
