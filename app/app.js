@@ -134,6 +134,26 @@ V.pontos=function(){
  return topo('Pontuação','5.000 pontos mais 550 de bônus',['#inicio','Início'])+pag(h)};
 
 /* documentos */
+/* baixar PDF */
+var PDF={manual:'Manual de Orientações - Campori 2027',boletim:'Boletim Oficial 02-2026 - Campori 2027',eventos:'Manual de Eventos - Campori 2027',camping:'Planta do acampamento APS',cozinha:'Planta das cozinhas APS',apostila:'Apostila de estudos - Campori 2027',portal:'Portal Falcão Azul - medidas'};
+var NO_APK=location.protocol=='file:',APK_NOVO=/CamporiApp\/\d+/.test(navigator.userAgent),PRONTO={};
+function botao(id){return PDF[id]?'<button class="botao baixar" data-baixar="'+id+'">'+icon('download-simple')+'Baixar PDF</button>':''}
+function recado(t){var r=$('recado');if(!r){r=document.createElement('div');r.id='recado';r.setAttribute('role','status');document.body.appendChild(r)}r.textContent=t;clearTimeout(r.t);r.t=setTimeout(function(){r.remove()},5000)}
+function entregar(id){
+ var f=PRONTO[id],nome=PDF[id]+'.pdf';
+ var a=function(){var u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=nome;document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)};
+ if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches)
+  navigator.share({files:[f]}).catch(function(e){if(e.name=='NotAllowedError')recado('Pronto. Toque em Baixar PDF mais uma vez.');else if(e.name!='AbortError')a()});
+ else a()}
+function baixar(id){
+ if(NO_APK){
+  if(APK_NOVO)location.href='app://baixar?f=pdf/'+id+'.pdf&n='+encodeURIComponent(PDF[id]+'.pdf');
+  else recado('Para baixar, instale a versão nova do app. Suas marcações continuam salvas.');
+  return}
+ if(PRONTO[id])return entregar(id);
+ recado('Preparando o PDF…');
+ fetch('pdf/'+id+'.pdf').then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){PRONTO[id]=new File([b],PDF[id]+'.pdf',{type:'application/pdf'});var r=$('recado');if(r)r.remove();entregar(id)}).catch(function(){recado('Não deu para baixar agora. Abra o app com internet e tente de novo.')})}
+
 function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function busca(q){
@@ -141,9 +161,9 @@ function busca(q){
  DOCS.forEach(function(d){d.x.forEach(function(x,i){var p=norm(x).indexOf(q);if(p<0||n>=40)return;n++;
   var a=Math.max(0,p-50);o+=lin('',d.t+', página '+(i+1),'…'+esc(x.substr(a,p-a))+'<mark>'+esc(x.substr(p,q.length))+'</mark>'+esc(x.substr(p+q.length,70))+'…','','#d/'+d.id+'/'+i)})});
  return o?caixa(o):aviso('magnifying-glass','Nada encontrado','Tente outra palavra, como forno ou barraca.')}
-V.docs=function(){return topo('Documentos','Os arquivos oficiais, com busca')+pag('<div class="busca">'+icon('magnifying-glass')+'<input type="search" id="q" aria-label="Buscar nos documentos" placeholder="Buscar (ex.: forno)" value="'+esc(get('q','')).replace(/"/g,'&quot;')+'"></div><div id="r">'+busca(get('q',''))+'</div>'+h2('Todos os documentos')+'<div class="docs">'+DOCS.map(function(d){return '<a class="doc" href="#d/'+d.id+'"><img src="'+d.p[0]+'" alt="" loading="lazy"><div><b>'+d.t+'</b><small>'+d.p.length+(d.p.length>1?' páginas':' página')+'</small></div></a>'}).join('')+'</div>')};
+V.docs=function(){return topo('Documentos','Os arquivos oficiais, com busca')+pag('<div class="busca">'+icon('magnifying-glass')+'<input type="search" id="q" aria-label="Buscar nos documentos" placeholder="Buscar (ex.: forno)" value="'+esc(get('q','')).replace(/"/g,'&quot;')+'"></div><div id="r">'+busca(get('q',''))+'</div>'+h2('Todos os documentos')+'<div class="docs">'+DOCS.map(function(d){return '<div class="doc"><a href="#d/'+d.id+'"><img src="'+d.p[0]+'" alt="" loading="lazy"><div><b>'+d.t+'</b><small>'+d.p.length+(d.p.length>1?' páginas':' página')+'</small></div></a>'+botao(d.id)+'</div>'}).join('')+'</div>')};
 V.d=function(id){var d=DOCS.filter(function(d){return d.id==id})[0];if(!d)return V.docs();
- return topo(d.t,'Toque numa página para ampliar',['#docs','Documentos'])+pag('<div style="height:14px"></div>'+d.p.map(function(s,i){return '<div class="folha" id="p'+i+'">'+caixa(foto(s,'Página '+(i+1)))+'<p class="nota">Página '+(i+1)+' de '+d.p.length+'</p></div>'}).join(''))};
+ return topo(d.t,'Toque numa página para ampliar',['#docs','Documentos'])+pag(botao(d.id)+'<div style="height:14px"></div>'+d.p.map(function(s,i){return '<div class="folha" id="p'+i+'">'+caixa(foto(s,'Página '+(i+1)))+'<p class="nota">Página '+(i+1)+' de '+d.p.length+'</p></div>'}).join(''))};
 
 /* ampliar imagem */
 var zoom=1;
@@ -170,8 +190,9 @@ function show(){
  window.scrollTo(0,guardaY||0);guardaY=null;
  if(tab=='d'&&p[2]){var go=function(){var el=$('p'+p[2]);if(el)el.scrollIntoView()};setTimeout(go,100);setTimeout(go,600)}}
 document.addEventListener('click',function(e){
- var t=e.target.closest&&e.target.closest('[data-z],[data-zm],[data-fechar],[data-troca]');if(!t)return;
- if(t.hasAttribute('data-z'))abrir(t.getAttribute('data-z'));
+ var t=e.target.closest&&e.target.closest('[data-z],[data-zm],[data-fechar],[data-troca],[data-baixar]');if(!t)return;
+ if(t.hasAttribute('data-baixar'))baixar(t.getAttribute('data-baixar'));
+ else if(t.hasAttribute('data-z'))abrir(t.getAttribute('data-z'));
  else if(t.hasAttribute('data-zm')){zoom=Math.min(5,Math.max(1,zoom*(t.getAttribute('data-zm')=='1'?1.4:1/1.4)));aplicar()}
  else if(t.hasAttribute('data-fechar'))history.back();
  else guardaY=Math.min(window.scrollY,document.querySelector('.topo').offsetHeight)});

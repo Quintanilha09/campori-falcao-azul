@@ -1,2 +1,2 @@
-var VERSAO="7 de 31/12/2026";
-var NOVIDADE="<p><b>Novidade:</b> visual novo, mais fácil de ler e usar.</p>";
+var VERSAO="8 de 31/12/2026";
+var NOVIDADE="<p><b>Novidade:</b> agora dá para baixar os documentos em PDF (no Android, instale o app novo).</p>";

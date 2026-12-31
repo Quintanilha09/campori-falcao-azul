@@ -1,6 +1,11 @@
 package br.falcaoazul.campori;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.os.Build;
+import android.os.Environment;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebSettings;
@@ -12,6 +17,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 
 public class MainActivity extends Activity {
     private static final String BASE =
@@ -23,6 +29,7 @@ public class MainActivity extends Activity {
     private File content;       // null = conteúdo que veio dentro do APK
     private int version;
     private boolean clearHistory;
+    private String pendente;   // PDF esperando o usuário escolher onde salvar (Android antigo)
 
     @Override
     protected void onCreate(Bundle state) {
@@ -38,11 +45,19 @@ public class MainActivity extends Activity {
         s.setSupportZoom(true);
         s.setBuiltInZoomControls(true);
         s.setDisplayZoomControls(false);
+        // Avisa a página de que este APK sabe salvar PDF
+        s.setUserAgentString(s.getUserAgentString() + " CamporiApp/5");
+        if (state != null) pendente = state.getString("pendente");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 if (url.startsWith("app://atualizar")) {
                     check(true);
+                    return true;
+                }
+                if (url.startsWith("app://baixar")) {
+                    Uri u = Uri.parse(url);
+                    baixar(u.getQueryParameter("f"), u.getQueryParameter("n"));
                     return true;
                 }
                 return !url.startsWith("file:");
@@ -143,6 +158,76 @@ public class MainActivity extends Activity {
         }.start();
     }
 
+    /** Copia um PDF do app para a pasta Downloads do celular. */
+    private void baixar(String arquivo, String nome) {
+        if (arquivo == null || nome == null || !arquivo.matches("pdf/[a-z0-9-]+\\.pdf")) return;
+        if (Build.VERSION.SDK_INT >= 29) {
+            ContentValues v = new ContentValues();
+            v.put("_display_name", nome);
+            v.put("mime_type", "application/pdf");
+            v.put("relative_path", Environment.DIRECTORY_DOWNLOADS);
+            Uri destino = null;
+            try {
+                destino = getContentResolver().insert(Uri.parse("content://media/external/downloads"), v);
+            } catch (RuntimeException e) { /* avisado abaixo */ }
+            gravar(arquivo, destino, "PDF salvo na pasta Downloads");
+        } else {
+            pendente = arquivo;
+            Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("application/pdf");
+            i.putExtra(Intent.EXTRA_TITLE, nome);
+            try {
+                startActivityForResult(i, 1);
+            } catch (ActivityNotFoundException e) {
+                toast("Este celular não deixa salvar arquivos.");
+            }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int codigo, int resultado, Intent dados) {
+        if (codigo == 1 && resultado == RESULT_OK && dados != null && pendente != null) {
+            gravar(pendente, dados.getData(), "PDF salvo");
+        }
+        pendente = null;
+    }
+
+    private void gravar(final String arquivo, final Uri destino, final String aviso) {
+        final File dir = content;
+        new Thread() {
+            @Override
+            public void run() {
+                boolean ok = false;
+                try {
+                    byte[] dados = Updater.read(MainActivity.this.open(dir, arquivo));
+                    OutputStream out = getContentResolver().openOutputStream(destino);
+                    try {
+                        out.write(dados);
+                        ok = true;
+                    } finally {
+                        out.close();
+                    }
+                } catch (Exception e) { /* avisado abaixo */ }
+                final boolean salvo = ok;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (isDestroyed()) return;
+                        toast(salvo ? aviso : "Não deu para salvar o PDF. Confira o espaço do celular.");
+                        if (!salvo) return;
+                        Intent ver = new Intent(Intent.ACTION_VIEW);
+                        ver.setDataAndType(destino, "application/pdf");
+                        ver.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        try {
+                            startActivity(ver);
+                        } catch (ActivityNotFoundException e) { /* sem leitor de PDF: o arquivo já está salvo */ }
+                    }
+                });
+            }
+        }.start();
+    }
+
     private void toast(String text) {
         Toast.makeText(this, text, Toast.LENGTH_LONG).show();
     }
@@ -151,6 +236,7 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         if (web.getUrl() != null) out.putString("aba", Uri.parse(web.getUrl()).getFragment());
+        out.putString("pendente", pendente);
     }
 
     @Override
