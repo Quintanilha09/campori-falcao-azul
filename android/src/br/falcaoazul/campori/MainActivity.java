@@ -6,6 +6,9 @@ import android.content.ContentValues;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Environment;
+import android.view.WindowManager;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebSettings;
@@ -29,6 +32,7 @@ public class MainActivity extends Activity {
     private File content;       // null = conteúdo que veio dentro do APK
     private int version;
     private boolean clearHistory;
+    private ValueCallback<Uri[]> escolha;  // espera a imagem escolhida pelo usuário
     private String pendente;   // PDF esperando o usuário escolher onde salvar (Android antigo)
 
     @Override
@@ -46,13 +50,34 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(true);
         s.setDisplayZoomControls(false);
         // Avisa a página de que este APK sabe salvar PDF
-        s.setUserAgentString(s.getUserAgentString() + " CamporiApp/5");
+        s.setUserAgentString(s.getUserAgentString() + " CamporiApp/6");
         if (state != null) pendente = state.getString("pendente");
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> resposta, FileChooserParams p) {
+                if (escolha != null) escolha.onReceiveValue(null);
+                escolha = resposta;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("image/*");
+                try {
+                    startActivityForResult(i, 2);
+                } catch (ActivityNotFoundException e) {
+                    escolha = null;
+                    return false;
+                }
+                return true;
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 if (url.startsWith("app://atualizar")) {
                     check(true);
+                    return true;
+                }
+                if (url.startsWith("app://brilho")) {
+                    brilho(url.endsWith("v=1"));
                     return true;
                 }
                 if (url.startsWith("app://baixar")) {
@@ -187,6 +212,12 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int codigo, int resultado, Intent dados) {
+        if (codigo == 2) {
+            boolean veio = resultado == RESULT_OK && dados != null && dados.getData() != null;
+            if (escolha != null) escolha.onReceiveValue(veio ? new Uri[]{dados.getData()} : null);
+            escolha = null;
+            return;
+        }
         if (codigo == 1 && resultado == RESULT_OK && dados != null && pendente != null) {
             gravar(pendente, dados.getData(), "PDF salvo");
         }
@@ -226,6 +257,15 @@ public class MainActivity extends Activity {
                 });
             }
         }.start();
+    }
+
+    /** Tela no brilho máximo e sem apagar enquanto o QR code está aberto. */
+    private void brilho(boolean ligar) {
+        WindowManager.LayoutParams p = getWindow().getAttributes();
+        p.screenBrightness = ligar ? 1f : -1f;
+        getWindow().setAttributes(p);
+        if (ligar) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 
     private void toast(String text) {

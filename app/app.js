@@ -38,7 +38,7 @@ function contagem(){
 
 V.inicio=function(){
  var h=hoje(),prox=false;
- var capa='<header class="capa"><div class="clube"><img src="logo_clube.jpg" alt="Logo do clube Falcão Azul"><div><b>Falcão Azul</b><span>Edição Alfa, Barretos 2027</span></div></div><img class="logo" src="logo_campori.webp" alt="VI Campori Sul-Americano: Sempre Desbravador">'+contagem()+'</header>';
+ var capa='<header class="capa"><div class="clube"><img src="logo_clube.jpg" alt="Logo do clube Falcão Azul"><div><b>Falcão Azul</b><span>Edição Alfa, Barretos 2027</span></div></div><img class="logo" src="logo_campori.webp" alt="VI Campori Sul-Americano: Sempre Desbravador">'+contagem()+'<a class="meuqr" href="#qr">'+icon('qr-code')+'Mostrar meu QR code</a></header>';
  var tempo=DATAS.map(function(d){var cl=d[0]<h?'foi':(!prox&&(prox=true)?'prox':'');return '<li class="'+cl+'"><time datetime="'+d[0]+'">'+d[1]+'<small>'+d[2]+'</small></time><div>'+d[3]+(d[4]?'<em>'+d[4]+'</em>':'')+'</div></li>'}).join('');
  var at=function(i,n,t,href){return '<a class="atalho" href="#'+href+'">'+icon(i+'-duotone')+'<b>'+n+'</b><span>'+t+'</span></a>'};
  return capa+pag('<div id="webslot"></div>'+
@@ -177,7 +177,7 @@ function fechar(){var v=$('ver');if(v){v.remove();document.body.style.overflow='
 addEventListener('popstate',fechar);
 
 /* navegação */
-var MENU=[['inicio','tent','Início'],['areas','map-trifold','Áreas'],['regras','shield-warning','Regras'],['lista','check-square','Checklist'],['provas','target','Provas'],['docs','files','Docs']];
+var MENU=[['inicio','tent','Início'],['areas','map-trifold','Áreas'],['regras','shield-warning','Regras'],['qr','qr-code','QR'],['lista','check-square','Lista'],['provas','target','Provas'],['docs','files','Docs']];
 var guardaY=null;
 function show(){
  fechar();
@@ -198,4 +198,4 @@ document.addEventListener('click',function(e){
  else guardaY=Math.min(window.scrollY,document.querySelector('.topo').offsetHeight)});
 document.addEventListener('change',function(e){var k=e.target.getAttribute('data-k');if(k){set(k,e.target.checked?'1':'0');var y=window.scrollY;$('m').innerHTML=V.lista();window.scrollTo(0,y)}});
 document.addEventListener('input',function(e){if(e.target.id=='q'){set('q',e.target.value);$('r').innerHTML=busca(e.target.value)}});
-window.addEventListener('hashchange',show);show();
+window.addEventListener('hashchange',show);document.addEventListener('DOMContentLoaded',show);

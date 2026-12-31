@@ -5,6 +5,7 @@
   box.className = 'aviso web';
   window.WEBBOX = box;  // o app.js coloca o aviso na tela Início
   var slot = document.getElementById('webslot'); if (slot) slot.appendChild(box);
+  document.addEventListener('DOMContentLoaded', function () { var s = document.getElementById('webslot'); if (s) s.appendChild(box); });
   function diz(t) { box.innerHTML = '<div>' + t + '</div>'; }
   if (!('serviceWorker' in navigator)) return diz('Este navegador não guarda o conteúdo. No iPhone, abra pelo Safari.');
 
