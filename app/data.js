@@ -54,6 +54,7 @@ var LISTAS=[
 "Capa de chuva e guarda-chuva",
 "Boné ou gorro e protetor solar",
 "Uma caneta",
+"Abafador de ouvido, para quem é sensível a barulho (há fogos)",
 "Rádio FM portátil com fone",
 "Pins e insígnias para trocar",
 "Roupas discretas: sem short curto, calça justa, joias ou bijuterias"]],

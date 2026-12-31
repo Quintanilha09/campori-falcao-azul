@@ -22,11 +22,12 @@ var V={};
 
 /* início */
 var DATAS=[['2027-01-04','04/01','segunda','Último dia para trocar nomes no SGC',''],
- ['2027-01-05','05/01','terça','Portões abrem à 0h','Não há entrada antes. O Campori vai de 5 a 10/01/2027.'],
+ ['2027-01-05','05/01','terça','Portões abrem à 0h','Chegada até as 18h. Depois disso, o veículo vai direto ao portão. Não há entrada antes.'],
  ['2027-01-06','06/01','quarta','Todas as provas (UCB)',''],
  ['2027-01-07','07/01','quinta','Projeto social, de manhã','Só a diretoria'],
  ['2027-01-08','08/01','sexta','Investidura','À noite'],
- ['2027-01-10','10/01','domingo','Último dia do Campori','']];
+ ['2027-01-09','09/01','sábado','Concursos de oratória e música','A partir das 13h30. A UCB é a 1ª no Palco 2.'],
+ ['2027-01-10','10/01','domingo','Encerramento, troféus e saída','Veículos entram a partir das 8h']];
 function hoje(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function contagem(){
  var f=Math.round((Date.parse('2027-01-05')-Date.parse(hoje()))/864e5);
@@ -42,11 +43,26 @@ V.inicio=function(){
  var tempo=DATAS.map(function(d){var cl=d[0]<h?'foi':(!prox&&(prox=true)?'prox':'');return '<li class="'+cl+'"><time datetime="'+d[0]+'">'+d[1]+'<small>'+d[2]+'</small></time><div>'+d[3]+(d[4]?'<em>'+d[4]+'</em>':'')+'</div></li>'}).join('');
  var at=function(i,n,t,href){return '<a class="atalho" href="#'+href+'">'+icon(i+'-duotone')+'<b>'+n+'</b><span>'+t+'</span></a>'};
  return capa+pag('<div id="webslot"></div>'+
+ caixa(lin('warning','Boletim 4: o que mudou','Chegada, horários, saúde e saída','','#novo','o'))+
  h2('Nossas datas (edição Alfa)')+caixa('<ul class="tempo">'+tempo+'</ul>')+
  h2('Nossas áreas')+'<div class="grade">'+at('tent','7 × 17,5 m','acampamento','areas/acampamento')+at('cooking-pot','6 × 10 m','cozinha','areas/cozinha')+at('arrow-fat-lines-up','3 m','altura máxima do portal','areas/portal')+at('lightning','220 V','só na cozinha','areas/cozinha')+'</div>'+
  h2('Nunca esquecer')+caixa(lin('users-three','Desbravador nunca anda sozinho')+lin('book-open','Bíblia em todos os programas','Há inspeção surpresa')+lin('cloud-rain','Capa de chuva sempre junto')+lin('drop','Beber água, usar boné e protetor solar')+lin('identification-badge','Não perder a pulseira','Outra custa R$ 50')+lin('sign-out','Ninguém sai do estádio durante a programação'))+
  h2('Mais')+caixa(lin('map-trifold','Mapas do parque','Portões, postos médicos, ônibus e lojas','','#areas')+lin('trophy','Ver a pontuação','5.000 pontos mais 550 de bônus','','#pontos','o')+lin('map-pin','Local','Parque do Peão, Rodovia SP 326, km 428, Barretos/SP'))+
  caixa('<div class="miolo"><b>Atualizações</b><p>Versão '+VERSAO+'. Com internet, o aplicativo se atualiza sozinho ao abrir.</p>'+NOVIDADE+'<a class="botao" href="app://atualizar">'+icon('arrows-clockwise')+'Procurar atualização agora</a></div>'))};
+
+/* boletim 4 */
+V.novo=function(){
+ var horas=function(a){return caixa(a.map(function(x){return '<div class="lin"><div><b>'+x[0]+'</b><small>'+x[1]+'</small></div></div>'}).join(''))};
+ var h='<p class="nota">Boletim Oficial nº 04, de 31/12/2026. O que vale para a UCB na edição Alfa.</p>'+
+ h2('Chegada, terça 05/01')+marcas(['Entrada da 0h às 18h. Depois das 18h, o veículo segue direto ao portão','Ônibus entra na fila da <b>triagem Norte</b> (SP-326, km 431, acesso Rio das Pedras) e recebe o adesivo. Não precisa de documentos ali','Identificar a União no vidro da frente','<b>Portão G</b>: check-in dentro do ônibus, todos sentados','<b>Rodoviária 8</b>: descarregar tudo em até 30 minutos, antes de levar as bagagens','Carros e caminhões não passam pela triagem: vão direto ao Portão G, descarregam em até 30 minutos e estacionam fora do parque','Não há cota de estacionamento por clube. Veículo sem autorização pode ser guinchado'],'check-circle-fill')+
+ h2('Saída, domingo 10/01')+marcas(['Área desmontada, limpa e <b>vistoriada</b> antes de o ônibus ser liberado','Veículos entram a partir das 8h','Mesmo portão e mesma rodoviária da chegada. Avisar o motorista','Clube pronto na Rodoviária 8 e embarque em até 30 minutos','Carros e caminhões entram pelo Portão G e carregam em até 30 minutos'],'check-circle-fill')+
+ h2('Horários')+horas([['Restaurantes','Café 6h às 7h30, almoço 12h às 14h, jantar 18h às 19h30'],['EXPO, alimentação, Berrantão e mercado','Terça a quinta: 8h às 19h30. Sexta: 8h às 18h. Sábado: 22h à 0h. Domingo: 9h às 14h'],['Secretaria Geral (ao lado do Portão D)','Terça: 0h às 20h. Quarta a sábado: 8h às 18h30. Domingo: 8h às 12h'],['Ouvidoria','Terça a sábado: 8h às 23h. Domingo: 8h às 12h'],['Praça do Desbravador (Peãozinho)','8h30 às 18h30'],['Sala da Calma','Arena: 7h às 12h e 17h às 23h. Central: 7h às 23h'],['Perecíveis para a cozinha','8h às 9h e 16h às 17h, de terça a domingo']])+
+ h2('Saúde')+marcas(['10 postos e 1 hospital. O hospital só recebe quem o posto encaminha','Ir ao posto com um responsável do clube e a <b>pasta de documentos</b>','Para a UCB: Posto 2, das 7h às 23h, e Posto 3'],'first-aid')+
+ aviso('warning','O boletim se contradiz sobre os postos 24h','A página 5 cita os postos 4 e 10. A tabela da página 6 cita os postos 3 e 9, e o mapa mostra o 3. Confirmem na chegada. O hospital é 24h nas duas.')+
+ h2('Fogos')+marcas(['Fogos na abertura, nas investiduras e no encerramento','Levar <b>abafador de ouvido</b> para quem é sensível a barulho','Há duas Salas da Calma na Arena'],'warning')+
+ h2('Também mudou')+marcas(['Patinete: desbravador não pode. Líder só com capacete, e nunca na área central','Oratória e música: sábado 09/01, a partir das 13h30, nos palcos 2 e 3, sem disputa. A União Central abre o Palco 2','Troféus no domingo. Extras são retirados depois do encerramento, à esquerda do palco','DesbravaBus de quarta a sábado, saindo da Praça do Desbravador','Staff da UCB come na Mega Cozinha e leva prato, copo e talheres'],'check-circle-fill')+
+ caixa(lin('files','Abrir o Boletim 4 completo','','','#d/boletim4'));
+ return topo('O que mudou','Boletim Oficial nº 04',['#inicio','Início'])+pag(h)};
 
 /* áreas */
 V.areas=function(sub){
@@ -76,7 +92,7 @@ V.regras=function(sub){
  var h=abas([['regras','Proibido'],['regras/permitido','Permitido'],['regras/atencao','Atenção']],sub=='proibido'?'regras':'regras/'+sub);
  if(sub=='proibido'){
   h+=aviso('prohibit','O forninho não pode','São proibidos micro-ondas, forno elétrico e qualquer aparelho resistivo (por exemplo air fryer, sanduicheira, chaleira e panela elétricas).','r')+
-  [['Levar','package','Animais, equipamento de som, televisor, fogos, laser e botijão de gás'],['Acampamento','tent','Cavar buracos, cruzar cercas, cortar árvores ou bambus do parque, usar cordas das barracas como varal, portal acima de 3 m ou não reciclável, propaganda de escola'],['Cozinha','cooking-pot','Ligação elétrica irregular, vender refeição, pedir marmita ou delivery na portaria'],['Arena','music-notes','Apito, tambor, flauta, buzina, laser, flash, fogos, fumaça colorida, banquinho na arquibancada'],['Comportamento','users-three','Andar sozinho, namoro com contato físico, circular após o silêncio, som pessoal sem autorização, sair do parque sem o diretor e autorização escrita'],['Roupa','t-shirt','Joias e bijuterias, short curto, calça justa, andar sem camisa'],['Pessoas','user-circle','Quem não está inscrito, trocar nome fora do SGC, motorista acampando, visitante depois das 18h'],['Apresentações','flag-banner','Grito de guerra parecido com música secular; música feita com inteligência artificial desclassifica']].map(function(r){
+  [['Patinete','prohibit','Desbravador não pode andar de patinete. Líderes e staff só com capacete, e nunca na área central nem ao redor da Arena'],['Levar','package','Animais, equipamento de som, televisor, fogos, laser e botijão de gás'],['Acampamento','tent','Cavar buracos, cruzar cercas, cortar árvores ou bambus do parque, usar cordas das barracas como varal, portal acima de 3 m ou não reciclável, propaganda de escola'],['Cozinha','cooking-pot','Ligação elétrica irregular, vender refeição, pedir marmita ou delivery na portaria'],['Arena','music-notes','Apito, tambor, flauta, buzina, laser, flash, fogos, fumaça colorida, banquinho na arquibancada'],['Comportamento','users-three','Andar sozinho, namoro com contato físico, circular após o silêncio, som pessoal sem autorização, sair do parque sem o diretor e autorização escrita'],['Roupa','t-shirt','Joias e bijuterias, short curto, calça justa, andar sem camisa'],['Pessoas','user-circle','Quem não está inscrito, trocar nome fora do SGC, motorista acampando, visitante depois das 18h'],['Apresentações','flag-banner','Grito de guerra parecido com música secular; música feita com inteligência artificial desclassifica']].map(function(r){
    var n=IC[r[1]]?r[1]:'prohibit';return det('<span class="ico r">'+icon(n)+'</span><div><b>'+r[0]+'</b></div>','<p>'+r[2]+'.</p>').replace('<details>','<details open>')}).join('');
  }else if(sub=='permitido'){
   h+=marcas(['Fogão a gás com botijão obtido no parque','Cozinha própria ou restaurante credenciado','Dividir cozinha (até 3 clubes) e portal (com 1 clube da mesma União)','Bandeiras de cidade, estado e país','Rádio FM com fone para tradução','Trocar pins e insígnias','Filhos da diretoria menores de 10 anos, inscritos e com seguro'],'check-circle-fill','g');
@@ -136,7 +152,7 @@ V.pontos=function(){
 
 /* documentos */
 /* baixar PDF */
-var PDF={manual:'Manual de Orientações - Campori 2027',boletim:'Boletim Oficial 02-2026 - Campori 2027',eventos:'Manual de Eventos - Campori 2027',camping:'Planta do acampamento APS',cozinha:'Planta das cozinhas APS',apostila:'Apostila de estudos - Campori 2027',portal:'Portal Falcão Azul - medidas'};
+var PDF={manual:'Manual de Orientações - Campori 2027',boletim4:'Boletim Oficial 04-2026 - Campori 2027',boletim:'Boletim Oficial 02-2026 - Campori 2027',eventos:'Manual de Eventos - Campori 2027',camping:'Planta do acampamento APS',cozinha:'Planta das cozinhas APS',apostila:'Apostila de estudos - Campori 2027',portal:'Portal Falcão Azul - medidas'};
 var NO_APK=location.protocol=='file:',APK_NOVO=/CamporiApp\/\d+/.test(navigator.userAgent),PRONTO={};
 function botao(id){return PDF[id]?'<button class="botao baixar" data-baixar="'+id+'">'+icon('download-simple')+'Baixar PDF</button>':''}
 function recado(t){var r=$('recado');if(!r){r=document.createElement('div');r.id='recado';r.setAttribute('role','status');document.body.appendChild(r)}r.textContent=t;clearTimeout(r.t);r.t=setTimeout(function(){r.remove()},5000)}
@@ -175,7 +191,7 @@ function show(){
  if(!V[tab])tab='inicio';
  $('m').innerHTML=V[tab](p[1]);
  var w=window.WEBBOX;if(w&&$('webslot'))$('webslot').appendChild(w);
- var ativo=tab=='pontos'?'inicio':tab=='d'?'docs':tab;
+ var ativo=tab=='pontos'||tab=='novo'?'inicio':tab=='d'?'docs':tab;
  $('n').innerHTML=MENU.map(function(m){var on=m[0]==ativo;return '<a href="#'+m[0]+'"'+(on?' class="on" aria-current="page"':'')+'><i>'+icon(m[1]+(on?'-fill':''))+'</i>'+m[2]+'</a>'}).join('');
  window.scrollTo(0,guardaY||0);guardaY=null;
  if(tab=='d'&&p[2]){var go=function(){var el=$('p'+p[2]);if(el)el.scrollIntoView()};setTimeout(go,100);setTimeout(go,600)}}
