@@ -39,7 +39,7 @@ function contagem(){
 
 V.inicio=function(){
  var h=hoje(),prox=false;
- var capa='<header class="capa"><div class="clube"><img src="logo_clube.jpg" alt="Logo do clube Falcão Azul"><div><b>Falcão Azul</b><span>Edição Alfa, Barretos 2027</span></div></div><img class="logo" src="logo_campori.webp" alt="VI Campori Sul-Americano: Sempre Desbravador">'+contagem()+'<a class="meuqr" href="#qr">'+icon('qr-code')+'Mostrar meu QR code</a></header>';
+ var capa='<header class="capa"><div class="clube"><img src="logo_clube.jpg" alt="Logo do clube Falcão Azul"><div><b>Falcão Azul</b><span>Edição Alfa, Barretos 2027</span></div></div><img class="logo" src="logo_campori.webp" alt="VI Campori Sul-Americano: Sempre Desbravador">'+contagem()+'<a class="meuqr" href="#qr">'+icon('qr-code')+'Mostrar meu QR code</a><button class="qrclube" data-qr="clube">'+icon('qr-code')+'Mostrar QR do clube</button></header>';
  var tempo=DATAS.map(function(d){var cl=d[0]<h?'foi':(!prox&&(prox=true)?'prox':'');return '<li class="'+cl+'"><time datetime="'+d[0]+'">'+d[1]+'<small>'+d[2]+'</small></time><a href="#roteiro/'+d[0].slice(-2)+'"><div>'+d[3]+(d[4]?'<em>'+d[4]+'</em>':'')+'</div>'+seta+'</a></li>'}).join('');
  var at=function(i,n,t,href){return '<a class="atalho" href="#'+href+'">'+icon(i+'-duotone')+'<b>'+n+'</b><span>'+t+'</span></a>'};
  return capa+pag('<div id="webslot"></div>'+

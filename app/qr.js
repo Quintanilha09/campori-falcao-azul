@@ -1,6 +1,7 @@
 /* Carteirinhas: o QR code de cada pessoa. Ficam no aparelho; para quem entrou na base da diretoria, também na nuvem (nuvem.js). */
 var APK = +((navigator.userAgent.match(/CamporiApp\/(\d+)/) || [0, 0])[1]);
 var novoQR = null;  // QR lido do print, esperando o nome
+var QR_CLUBE = '14071';  // o que o QR do clube traz no app oficial (número do clube, não é dado pessoal)
 
 function lerCartoes() { try { var a = JSON.parse(get('carteirinhas', '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function gravarCartoes(a) { var t = JSON.stringify(a); set('carteirinhas', t); if (get('carteirinhas', '') !== t) { recado('Não consegui salvar neste celular.'); return false; } return true; }
@@ -9,7 +10,8 @@ function desenhoQR(texto) { var q = qrcode(0, 'M'); q.addData(texto); q.make(); 
 function acao(nome, rotulo, icone, classe, id) { return '<button class="' + classe + '" data-qr="' + nome + '"' + (id ? ' data-id="' + id + '"' : '') + '>' + (icone ? icon(icone) : '') + rotulo + '</button>'; }
 
 V.qr = function () {
-  var a = lerCartoes(), h = '<div style="height:14px"></div>';
+  var a = lerCartoes().filter(function (c) { return c.qr !== QR_CLUBE; }), h = '<div style="height:14px"></div>';
+  if (!novoQR) h += caixa('<button class="lin" data-qr="clube"><span class="ico o">' + icon('qr-code') + '</span><div><b>QR do clube</b><small>Falcão Azul, toque para mostrar</small></div>' + seta + '</button>');
   if (novoQR) {
     h += '<div class="caixa"><div class="miolo"><div class="qr menor">' + desenhoQR(novoQR) + '</div>' +
       '<p class="ok">' + icon('check-circle-fill') + 'QR code lido. De quem é?</p>' +
@@ -67,6 +69,7 @@ entrada.addEventListener('change', function () {
         return !!texto;
       });
       if (!texto) return recado('Não achei um QR code. Tire o print com o QR inteiro na tela.');
+      if (texto === QR_CLUBE) return recado('Esse é o QR do clube. Ele já está no app.');
       var ja = lerCartoes().filter(function (c) { return c.qr === texto; })[0];
       if (ja) return recado('Esse QR code já está salvo: ' + ja.nome + '.');
       var av = $('recado'); if (av) av.remove();
@@ -94,6 +97,13 @@ function abrirCartao(id) {
   try { history.pushState({ cart: 1 }, ''); } catch (e) {}
   luz(true);
 }
+function abrirClube() {
+  var v = document.createElement('div'); v.id = 'cart'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'QR do clube');
+  v.innerHTML = '<header>' + acao('fechar', '', 'x', '') + '</header><div class="meio"><div class="qr">' + desenhoQR(QR_CLUBE) + '</div><b>Clube Falcão Azul</b><p>QR do clube</p><small>APS - UCB, edição Alfa</small></div><footer></footer>';
+  document.body.appendChild(v); document.body.style.overflow = 'hidden';
+  try { history.pushState({ cart: 1 }, ''); } catch (e) {}
+  luz(true);
+}
 function fecharCartao() { var v = $('cart'); if (v) { v.remove(); document.body.style.overflow = ''; luz(false); } }
 addEventListener('popstate', fecharCartao);
 addEventListener('hashchange', function () { fecharCartao(); if (location.hash !== '#qr') novoQR = null; });
@@ -113,6 +123,7 @@ document.addEventListener('click', function (e) {
     if (gravarCartoes(a)) { var n = a[a.length - 1]; mudou({ t: 'c', qr: n.qr, nome: n.nome, info: n.info }); novoQR = null; show(); window.scrollTo(0, 0); recado('Carteirinha salva.'); }
   } else if (q === 'cancelar') { novoQR = null; show(); }
   else if (q === 'abrir') abrirCartao(id);
+  else if (q === 'clube') abrirClube();
   else if (q === 'fechar') history.back();
   else if (q === 'principal') {
     var l = lerCartoes(); l.forEach(function (c) { if (c.id === id) set('meuqr', c.qr); }); l.sort(function (x, y) { return (y.id === id) - (x.id === id); });

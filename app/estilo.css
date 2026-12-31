@@ -264,3 +264,7 @@ details[open]>.dentro,details[open]>label{animation:entra .18s ease-out}
 .rot{display:block;font-weight:600;font-size:14px;color:var(--muted);padding:0;border:0;min-height:0;cursor:auto}
 .rot .campo{margin-top:4px;color:var(--ink)}
 label.rot.apertou{background:none;transform:none;filter:none}
+
+/* QR do clube no alto do Início */
+.qrclube{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;padding:13px;border-radius:16px;border:2px solid #ffffff66;background:none;color:#fff;font:inherit;font-weight:700}
+.qrclube svg{font-size:22px}
