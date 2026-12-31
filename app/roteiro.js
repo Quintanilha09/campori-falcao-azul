@@ -1,4 +1,4 @@
-/* Roteiro do clube: o que vem dos documentos oficiais e o que a diretoria acrescenta. */
+/* Roteiro do clube: o que vem dos documentos oficiais e o que o diretor e a secretária acrescentam. */
 /* Cada item oficial: [ordem no dia em minutos, quando, título, detalhe, [link, texto do link]] */
 var ROTEIRO = {
  '04': { sem: 'seg', nome: 'Segunda', titulo: 'Antes de sair', itens: [
@@ -60,17 +60,17 @@ function diaDeHoje() {
 V.roteiro = function (dia) {
   if (!ROTEIRO[dia]) dia = diaDeHoje();
   if (editandoRot && editandoRot.indexOf('r:' + dia + '|') !== 0) limparRascunho();
-  var d = ROTEIRO[dia], b = base();
+  var d = ROTEIRO[dia];
   var chips = '<div class="dias">' + Object.keys(ROTEIRO).sort().map(function (n) {
     return '<a href="#roteiro/' + n + '" data-troca' + (n === dia ? ' class="on" aria-current="page"' : '') + (anotacoes(n).length ? ' data-tem' : '') + '><small>' + ROTEIRO[n].sem + '</small>' + n + '</a>';
   }).join('') + '</div>';
   var linhas = d.itens.map(function (i) {
     return { ordem: i[0], h: '<li><time>' + i[1] + '</time><div><b>' + i[2] + '</b><em>' + i[3] + '</em>' + (i[4] ? '<a href="' + i[4][0] + '">' + i[4][1] + '</a>' : '') + '</div></li>' };
   }).concat(anotacoes(dia).map(function (a) {
-    var quem = quemMarcou(a.k), m = a.hora.split(':');
+    var m = a.hora.split(':');
     return { ordem: a.hora ? m[0] * 60 + +m[1] : 9999, h: '<li class="nosso"><time>' + (a.hora || 'Sem hora') + '</time><div><b>' + limpo(a.titulo) + '</b>' +
-      (a.detalhe ? '<em>' + limpo(a.detalhe) + '</em>' : '') + '<span class="selo">Do clube' + (quem ? ', por ' + limpo(quem) : '') + '</span>' +
-      '<button class="tirar" data-tirar="' + limpo(a.k) + '">Apagar</button><button class="tirar azul" data-editar="' + limpo(a.k) + '">Editar</button></div></li>' };
+      (a.detalhe ? '<em>' + limpo(a.detalhe) + '</em>' : '') + '<span class="selo">Do clube</span>' +
+      (ehEditor() ? '<button class="tirar" data-tirar="' + limpo(a.k) + '">Apagar</button><button class="tirar azul" data-editar="' + limpo(a.k) + '">Editar</button>' : '') + '</div></li>' };
   })).sort(function (x, y) { return x.ordem - y.ordem; });
   var campo = function (id, rotulo, max, extra) {
     return '<label class="rot">' + rotulo + '<input class="campo" id="' + id + '" maxlength="' + max + '" autocomplete="off" value="' + limpo(rascunho[id] || '') + '" ' + (extra || '') + '></label>';
@@ -79,12 +79,11 @@ V.roteiro = function (dia) {
     caixa('<ul class="tempo roteiro">' + linhas.map(function (l) { return l.h; }).join('') + '</ul>') +
     (d.falta ? aviso('warning', 'Ainda não sabemos', d.falta + ' Conferir no informativo do Kit Campori e anotar aqui.') : '') +
     (d.mercado ? '<p class="nota">Mercado, EXPO e alimentação: ' + d.mercado + '.' + (dia > '05' && dia < '10' ? ' DesbravaBus funcionando.' : '') + ' Perecíveis para a cozinha: 8h às 9h e 16h às 17h.</p>' : '') +
-    '<details id="novoitem"' + (abertoNovo ? ' open' : '') + '><summary><div><b>' + (editandoRot ? 'Editar anotação' : 'Adicionar ao roteiro') + '</b><small>' + (b.codigo ? 'Toda a diretoria vai ver' : 'Por enquanto, só neste celular') + '</small></div>' + seta + '</summary><div class="dentro">' +
+    (ehEditor() ? '<details id="novoitem"' + (abertoNovo ? ' open' : '') + '><summary><div><b>' + (editandoRot ? 'Editar anotação' : 'Adicionar ao roteiro') + '</b><small>' + 'Todos vão ver' + '</small></div>' + seta + '</summary><div class="dentro">' +
       campo('rhora', 'Horário (opcional)', 5, 'inputmode="numeric" placeholder="14:30"') +
       campo('rtit', 'O que é', 60, 'placeholder="Reunião da diretoria"') +
       campo('rdet', 'Quem cuida ou onde (opcional)', 80) +
-      '<button class="botao" data-rot="' + dia + '">' + (editandoRot ? 'Salvar alteração' : 'Adicionar') + '</button>' + (editandoRot ? '<button class="botao leve" data-cancelar-rot>Cancelar</button>' : '') + '<p id="rerro" class="erro" role="alert"></p></div></details>' +
-    (b.codigo ? '' : caixa(lin('users-three', 'Entrar na base da diretoria', 'Para o roteiro aparecer em todos os celulares', '', '#equipe'))) +
+      '<button class="botao" data-rot="' + dia + '">' + (editandoRot ? 'Salvar alteração' : 'Adicionar') + '</button>' + (editandoRot ? '<button class="botao leve" data-cancelar-rot>Cancelar</button>' : '') + '<p id="rerro" class="erro" role="alert"></p></div></details>' : '') +
     h2('Todos os dias') + marcas(['Bíblia em todos os programas', 'Capa de chuva sempre junto', 'Desbravador nunca anda sozinho', 'Pulseira no braço', 'Uniforme B nos momentos sem indicação de A ou C', 'Ninguém sai do estádio durante a programação'], 'check-circle-fill');
   return topo('Roteiro do clube', 'Falcão Azul, 4 a 10 de janeiro', ['#inicio', 'Início']) + pag(h);
 };
@@ -119,7 +118,7 @@ document.addEventListener('click', function (e) {
     mostrarDeNovo();
     return $('novoitem').scrollIntoView({ block: 'center' });
   }
-  if (!t.dataset.certeza) { t.dataset.certeza = 1; t.textContent = ligado() ? 'Apagar para todos?' : 'Toque de novo'; return; }
+  if (!t.dataset.certeza) { t.dataset.certeza = 1; t.textContent = 'Apagar para todos?'; return; }
   var k = t.getAttribute('data-tirar'), r = doRoteiro();
   r[k] = false; gravarRoteiro(r);
   if (editandoRot === k) limparRascunho();

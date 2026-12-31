@@ -43,7 +43,7 @@ V.inicio=function(){
  var tempo=DATAS.map(function(d){var cl=d[0]<h?'foi':(!prox&&(prox=true)?'prox':'');return '<li class="'+cl+'"><time datetime="'+d[0]+'">'+d[1]+'<small>'+d[2]+'</small></time><a href="#roteiro/'+d[0].slice(-2)+'"><div>'+d[3]+(d[4]?'<em>'+d[4]+'</em>':'')+'</div>'+seta+'</a></li>'}).join('');
  var at=function(i,n,t,href){return '<a class="atalho" href="#'+href+'">'+icon(i+'-duotone')+'<b>'+n+'</b><span>'+t+'</span></a>'};
  return capa+pag('<div id="webslot"></div>'+
- caixa(lin('check-square','Roteiro do clube','O que fazer em cada dia do Campori','','#roteiro','o'))+cartaoBase()+
+ caixa(lin('check-square','Roteiro do clube','O que fazer em cada dia do Campori','','#roteiro','o'))+
  caixa(lin('warning','Boletim 4: o que mudou','Chegada, horários, saúde e saída','','#novo','o'))+
  h2('Nossas datas (edição Alfa)')+caixa('<ul class="tempo">'+tempo+'</ul>')+
  h2('Nossas áreas')+'<div class="grade">'+at('tent','7 × 17,5 m','acampamento','areas/acampamento')+at('cooking-pot','6 × 10 m','cozinha','areas/cozinha')+at('arrow-fat-lines-up','3 m','altura máxima do portal','areas/portal')+at('lightning','220 V','só na cozinha','areas/cozinha')+'</div>'+
@@ -124,9 +124,10 @@ var rascItem='',editandoItem=null;
 function itensClube(){var r=doRoteiro();return Object.keys(r).filter(function(k){return r[k]&&k.indexOf('x:')===0}).map(function(k){var i=k.indexOf('|');return{k:k,id:k.slice(2,i),texto:k.slice(i+1)}}).sort(function(a,b){return a.id<b.id?-1:1})}
 function grupoClube(aberto){
  var n=0,l=itensClube(),linhas=l.map(function(x){var k='c:x:'+x.id,c=get(k,'')=='1';if(c)n++;
-  return '<div class="extra"><label><input type="checkbox" data-k="'+k+'"'+(c?' checked':'')+'><span>'+limpo(x.texto)+(c&&quemMarcou(k)?'<small class="quem">'+limpo(quemMarcou(k))+'</small>':'')+'</span></label><div><button class="tirar azul" data-item="editar" data-k2="'+limpo(x.k)+'">Editar</button><button class="tirar" data-item="apagar" data-k2="'+limpo(x.k)+'">Apagar</button></div></div>'}).join('');
+  return '<div class="extra"><label><input type="checkbox" data-k="'+k+'"'+(c?' checked':'')+'><span>'+limpo(x.texto)+'</span></label>'+(ehEditor()?'<div><button class="tirar azul" data-item="editar" data-k2="'+limpo(x.k)+'">Editar</button><button class="tirar" data-item="apagar" data-k2="'+limpo(x.k)+'">Apagar</button></div>':'')+'</div>'}).join('');
+ if(!ehEditor()&&!l.length)return{n:0,total:0,h:''};
  return{n:n,total:l.length,h:'<details data-i="x"'+(aberto?' open':'')+'><summary><div><b>Itens do clube</b><small>'+(l.length?n+' de '+l.length:'Acrescente o que faltar na lista')+'</small></div>'+seta+'</summary>'+linhas+
-  '<div class="dentro"><label class="rot">'+(editandoItem?'Editar item':'Novo item')+'<input class="campo" id="xtexto" maxlength="120" autocomplete="off" placeholder="Lona reserva" value="'+limpo(rascItem)+'"></label><button class="botao" data-item="salvar">'+(editandoItem?'Salvar alteração':'Adicionar item')+'</button>'+(editandoItem?'<button class="botao leve" data-item="cancelar">Cancelar</button>':'')+'</div></details>'}}
+  (ehEditor()?'<div class="dentro"><label class="rot">'+(editandoItem?'Editar item':'Novo item')+'<input class="campo" id="xtexto" maxlength="120" autocomplete="off" placeholder="Lona reserva" value="'+limpo(rascItem)+'"></label><button class="botao" data-item="salvar">'+(editandoItem?'Salvar alteração':'Adicionar item')+'</button>'+(editandoItem?'<button class="botao leve" data-item="cancelar">Cancelar</button>':'')+'</div>':'')+'</details>'}}
 function refazerLista(){var y=window.scrollY;$('m').innerHTML=V.lista();window.scrollTo(0,y)}
 function guardarItem(k,v){var r=doRoteiro();r[k]=v;gravarRoteiro(r);mudou({t:'i',k:k,v:v})}
 document.addEventListener('input',function(e){if(e.target.id==='xtexto')rascItem=e.target.value});
@@ -139,17 +140,17 @@ document.addEventListener('click',function(e){
   guardarItem(novo,true);recado(editandoItem?'Item alterado.':'Item adicionado.');editandoItem=null;rascItem='';if(document.activeElement)document.activeElement.blur();refazerLista()}
  else if(q==='editar'){editandoItem=k;rascItem=k.slice(k.indexOf('|')+1);refazerLista();$('xtexto').focus()}
  else if(q==='cancelar'){editandoItem=null;rascItem='';refazerLista()}
- else if(q==='apagar'){if(!t.dataset.certeza){t.dataset.certeza=1;t.textContent=ligado()?'Apagar para todos?':'Toque de novo';return}
+ else if(q==='apagar'){if(!t.dataset.certeza){t.dataset.certeza=1;t.textContent='Apagar para todos?';return}
   guardarItem(k,false);if(editandoItem===k){editandoItem=null;rascItem=''}refazerLista();recado('Item apagado.')}
 });
 V.lista=function(){
  var tot=0,ok=0,h='';
  var op={};[].forEach.call(document.querySelectorAll('details[data-i][open]'),function(d){op[d.dataset.i]=1});
- LISTAS.forEach(function(g,i){var n=0,b=g[1].map(function(t){var k='c:'+g[0]+':'+t,c=get(k,'')=='1';tot++;if(c){ok++;n++}return '<label><input type="checkbox" data-k="'+k+'"'+(c?' checked':'')+'><span>'+t+(c&&quemMarcou(k)?'<small class="quem">'+limpo(quemMarcou(k))+'</small>':'')+'</span></label>'}).join('');
+ LISTAS.forEach(function(g,i){var n=0,b=g[1].map(function(t){var k='c:'+g[0]+':'+t,c=get(k,'')=='1';tot++;if(c){ok++;n++}return '<label><input type="checkbox" data-k="'+k+'"'+(c?' checked':'')+'><span>'+t+'</span></label>'}).join('');
   h+='<details data-i="'+i+'"'+(op[i]?' open':'')+'><summary><div><b>'+g[0]+'</b><small>'+n+' de '+g[1].length+'</small><span class="barra"><i style="display:block;width:'+(100*n/g[1].length)+'%"></i></span></div>'+seta+'</summary>'+b+'</details>'});
  var meus=grupoClube(op.x);tot+=meus.total;ok+=meus.n;h+=meus.h;
  var p=Math.round(100*ok/tot);
- return topo('Checklist','O que levar e preparar')+pag('<div style="height:14px"></div>'+caixa('<div class="geral"><div class="anel" style="--p:'+p+'"><span>'+p+'%</span></div><div><b>'+ok+' de '+tot+' itens prontos</b><br><small>'+(ligado()?'Lista da diretoria: todos veem as mesmas marcações.':'As marcações ficam salvas neste celular.')+'</small></div></div>')+cartaoBase()+h)};
+ return topo('Checklist','O que levar e preparar')+pag('<div style="height:14px"></div>'+caixa('<div class="geral"><div class="anel" style="--p:'+p+'"><span>'+p+'%</span></div><div><b>'+ok+' de '+tot+' itens prontos</b><br><small>'+'As marcações ficam salvas neste celular.'+'</small></div></div>')+h)};
 
 /* provas */
 var PROVAS=[['P1','Sempre no Alvo','8 min por grupo','Clube em 6 grupos. 6 desbravadores, um por classe, recitam; atiradores de 10 a 15 anos.','Textos de cor e arco com ventosa. No último desafio, o acerto pode derrubar o diretor na água.'],['P2','Sempre Rumo ao Alto','4 min','7 pessoas: uma de cada idade de 10 a 15 e um da diretoria (mais de 16).','Escalada. Pelo menos 5 dos 7 no topo.'],['P3','Labirinto das Classes','5 min','3 desbravadores.','Rastejo; ordem das classes no estilingue. Máximo com 5 esferas.'],['P4','Sempre Usando a Armadura','12 min','12 desbravadores: 1 içado e 11 nas cordas; depois o diretor no tanque.','Lugar de cada insígnia no uniforme (RUD). Depois, os desbravadores enchem com bastão de água o recipiente que o diretor segura, até ele cair no tanque.'],['P5','A Volta do Fiel e Verdadeiro','12 min','2 desbravadores de cada classe.','Requisitos da classe e 5 nós às cegas.'],['P6','Cross e Portas','10 + 10 min','Até 59 inscritos: 18 pessoas; 60 a 90: 36; acima de 90: 56.','Obstáculos e uma porta sorteada pela ordem de chegada. Treinar as seis.']];
@@ -234,7 +235,7 @@ function show(){
  if(!V[tab])tab='inicio';
  $('m').innerHTML=V[tab](p[1]);
  var w=window.WEBBOX;if(w&&$('webslot'))$('webslot').appendChild(w);
- var ativo=tab=='pontos'||tab=='novo'||tab=='equipe'||tab=='roteiro'?'inicio':tab=='d'?'docs':tab;
+ var ativo=tab=='pontos'||tab=='novo'||tab=='roteiro'?'inicio':tab=='d'?'docs':tab;
  $('n').innerHTML=MENU.map(function(m){var on=m[0]==ativo;return '<a href="#'+m[0]+'"'+(on?' class="on" aria-current="page"':'')+'><i>'+icon(m[1]+(on?'-fill':''))+'</i>'+m[2]+'</a>'}).join('');
  window.scrollTo(0,guardaY||0);guardaY=null;
  if(tab=='d'&&p[2]){var go=function(){var el=$('p'+p[2]);if(el)el.scrollIntoView()};setTimeout(go,100);setTimeout(go,600)}}

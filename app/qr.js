@@ -1,4 +1,4 @@
-/* Inscritos do clube e o QR code de cada um. Ficam no aparelho; para quem entrou na base da diretoria, também na nuvem (nuvem.js). */
+/* Inscritos do clube e o QR code de cada um. Todos veem; só o diretor e a secretária alteram (nuvem.js). */
 var APK = +((navigator.userAgent.match(/CamporiApp\/(\d+)/) || [0, 0])[1]);
 var QR_CLUBE = '14071';  // o que o QR do clube traz no app oficial (número do clube, não é dado pessoal)
 
@@ -41,11 +41,11 @@ function sugestoes(alvo) {
 }
 
 function linhaPessoa(c) {
-  var tem = temQR(c), meu = c.qr === get('meuqr', '');
+  var tem = temQR(c), meu = c.qr === get('meuqr', ''), edita = ehEditor();
   return '<div class="pessoa" data-sem="' + (tem ? 0 : 1) + '" data-nome="' + limpo(norm(c.nome + ' ' + (c.info || ''))) + '">' +
-    '<button class="lin" data-qr="' + (tem ? 'abrir' : 'editar') + '" data-id="' + c.id + '"><span class="ico' + (tem ? '' : ' o') + '">' + icon(tem ? 'qr-code' : 'warning') + '</span><div><b>' + limpo(c.nome) + (meu ? ' (eu)' : '') + '</b>' +
-    '<small>' + (c.info ? limpo(c.info) : '') + (tem ? '' : (c.info ? '. ' : '') + '<strong>Falta o QR code</strong>') + '</small></div></button>' +
-    '<button class="editar" data-qr="editar" data-id="' + c.id + '" aria-label="Editar ' + limpo(c.nome) + '">Editar</button></div>';
+    '<button class="lin" data-qr="' + (tem ? 'abrir' : edita ? 'editar' : 'semqr') + '" data-id="' + c.id + '"><span class="ico' + (tem ? '' : ' o') + '">' + icon(tem ? 'qr-code' : 'warning') + '</span><div><b>' + limpo(c.nome) + (meu ? ' (eu)' : '') + '</b>' +
+    '<small>' + (c.info ? limpo(c.info) : '') + (tem ? '' : (c.info ? '. ' : '') + '<strong>' + (edita ? 'Falta o QR code' : 'QR ainda não cadastrado') + '</strong>') + '</small></div></button>' +
+    (edita ? '<button class="editar" data-qr="editar" data-id="' + c.id + '" aria-label="Editar ' + limpo(c.nome) + '">Editar</button>' : '') + '</div>';
 }
 function filtrarPessoas() {
   var q = norm(filtroQR.texto.trim()), n = 0;
@@ -58,24 +58,30 @@ function filtrarPessoas() {
 
 function telaLista() {
   var a = pessoas(), meu = a.filter(function (c) { return c.qr === get('meuqr', '') && temQR(c); })[0];
-  var faltam = a.filter(function (c) { return !temQR(c); }).length, h = '<div style="height:14px"></div>';
-  if (!faltam) filtroQR.sem = false;
+  var faltam = a.filter(function (c) { return !temQR(c); }).length, edita = ehEditor(), h = '<div style="height:14px"></div>';
+  if (!faltam || !edita) filtroQR.sem = false;
   if (meu) h += '<button class="cartao" data-qr="abrir" data-id="' + meu.id + '"><div class="qr">' + desenhoQR(meu.qr) + '</div><b>' + limpo(meu.nome) + '</b>' +
     (meu.info ? '<small>' + limpo(meu.info) + '</small>' : '') + '<span>' + icon('magnifying-glass-plus') + 'Meu QR code, toque para ampliar</span></button>';
   h += caixa('<button class="lin" data-qr="clube"><span class="ico o">' + icon('qr-code') + '</span><div><b>QR do clube</b><small>Falcão Azul, toque para mostrar</small></div>' + seta + '</button>');
-  h += h2('Inscritos (' + a.length + ')');
-  if (a.length) h += '<p class="nota">' + (a.length - faltam) + ' com QR code' + (faltam ? ', ' + faltam + ' sem.' : '.') + ' Toque no nome para mostrar o QR.</p>';
-  h += '<button class="botao" data-qr="nova">' + icon('plus') + 'Adicionar pessoa</button>' +
-    '<button class="botao leve" data-qr="colar">' + icon('list-numbers') + 'Adicionar vários nomes de uma vez</button>';
-  if (a.length > 5) h += '<div class="busca">' + icon('magnifying-glass') + '<input type="search" id="qp" placeholder="Buscar por nome ou unidade" aria-label="Buscar pessoa" value="' + limpo(filtroQR.texto) + '"></div>';
-  if (faltam) h += '<div class="chips filtro"><button class="chip' + (filtroQR.sem ? '' : ' on') + '" data-qr="todos">Todos</button><button class="chip' + (filtroQR.sem ? ' on' : '') + '" data-qr="sem">Falta o QR (' + faltam + ')</button></div>';
-  if (a.length) h += '<div id="pessoas" style="margin-top:12px">' + caixa(a.map(linhaPessoa).join('') + '<p id="nada" class="nota" style="padding:12px" hidden>Ninguém encontrado.</p>') + '</div>';
-  else h += '<div class="caixa" style="margin-top:14px"><div class="miolo txt"><b>Ninguém cadastrado ainda</b><p>Cada inscrito do clube entra aqui com nome, unidade e o próprio QR code.</p></div></div>';
-  h += cartaoBase() + aviso('warning', '', (ligado() ? 'Lista compartilhada com a diretoria.' : 'Esta lista fica salva só neste celular.') + ' Mantenha o app oficial instalado: é ele que vale se a portaria pedir.');
-  return topo('QR Codes', 'Um para cada inscrito do clube') + pag(h);
+  if (!temAcesso()) h += cartaoCodigo();
+  if (temAcesso() || a.length) {
+    h += h2('Inscritos (' + a.length + ')');
+    if (a.length) h += '<p class="nota">' + (edita ? (a.length - faltam) + ' com QR code' + (faltam ? ', ' + faltam + ' sem. ' : '. ') : '') + 'Toque no nome para mostrar o QR.</p>';
+    if (temAcesso()) h += '<p class="nota" id="estado">' + textoEstado() + '</p>';
+    if (edita) h += '<button class="botao" data-qr="nova">' + icon('plus') + 'Adicionar pessoa</button>' +
+      '<button class="botao leve" data-qr="colar">' + icon('list-numbers') + 'Adicionar vários nomes de uma vez</button>';
+    if (a.length > 5) h += '<div class="busca">' + icon('magnifying-glass') + '<input type="search" id="qp" placeholder="Buscar por nome ou unidade" aria-label="Buscar pessoa" value="' + limpo(filtroQR.texto) + '"></div>';
+    if (edita && faltam) h += '<div class="chips filtro"><button class="chip' + (filtroQR.sem ? '' : ' on') + '" data-qr="todos">Todos</button><button class="chip' + (filtroQR.sem ? ' on' : '') + '" data-qr="sem">Falta o QR (' + faltam + ')</button></div>';
+    if (a.length) h += '<div id="pessoas" style="margin-top:12px">' + caixa(a.map(linhaPessoa).join('') + '<p id="nada" class="nota" style="padding:12px" hidden>Ninguém encontrado.</p>') + '</div>';
+    else h += '<div class="caixa" style="margin-top:14px"><div class="miolo txt"><b>Ninguém cadastrado ainda</b><p>' + (edita ? 'Cada inscrito do clube entra aqui com nome, unidade e o próprio QR code.' : 'O diretor e a secretária é que cadastram os QR codes.') + '</p></div></div>';
+  }
+  h += aviso('warning', '', 'Mantenha o app oficial instalado: é ele que vale se a portaria pedir.') +
+    caixa(lin('user-circle', edita ? 'Você entrou como ' + PAPEIS[base().login] : 'Sou diretor ou secretária', edita ? 'Atualizar ou sair' : 'Entrar para adicionar e editar', '', '#qr/login'));
+  return topo('QR Codes', 'Dos desbravadores do clube') + pag(h);
 }
 
 function telaFicha(sub) {
+  if (!ehEditor()) return telaLista();
   if (!ficha || ficha.de !== sub) {
     var c = sub === 'nova' ? null : lerCartoes().filter(function (x) { return 'p-' + x.id === sub; })[0];
     if (sub !== 'nova' && !c) return telaLista();
@@ -92,6 +98,7 @@ function telaFicha(sub) {
 }
 
 function telaColar() {
+  if (!ehEditor()) return telaLista();
   var h = '<div style="height:14px"></div><div class="caixa"><div class="miolo txt"><p>Escreva ou cole um nome por linha. Depois é só abrir cada um e colocar o QR code.</p>' +
     '<label class="rot">Nomes<textarea class="campo" id="cnomes" rows="10" placeholder="Ana Souza&#10;Bruno Lima">' + limpo(colagem.nomes) + '</textarea></label>' +
     campoTexto('cinfo', 'Unidade de todos estes (opcional)', colagem.info, 60) + sugestoes('cinfo') +
@@ -100,6 +107,7 @@ function telaColar() {
 }
 
 V.qr = function (sub) {
+  if (sub === 'login') return telaLogin();
   if (sub === 'colar') return telaColar();
   if (sub === 'nova' || (sub && sub.indexOf('p-') === 0)) return telaFicha(sub);
   if (filtroQR.texto || filtroQR.sem) setTimeout(filtrarPessoas, 0);
@@ -197,7 +205,7 @@ function abrirCartao(id) {
   var v = document.createElement('div'); v.id = 'cart'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Carteirinha');
   v.innerHTML = '<header>' + acao('fechar', '', 'x', '') + '</header><div class="meio"><div class="qr">' + desenhoQR(c.qr) + '</div><b>' + limpo(c.nome) + '</b>' +
     (c.info ? '<p>' + limpo(c.info) + '</p>' : '') + '<small>Falcão Azul, APS - UCB, edição Alfa</small></div><footer>' +
-    (c.qr !== get('meuqr', '') ? acao('principal', 'É o meu', 'star', 'botao leve', id) : '') + acao('editar', 'Editar', '', 'botao leve', id) + '</footer>';
+    (c.qr !== get('meuqr', '') ? acao('principal', 'É o meu', 'star', 'botao leve', id) : '') + (ehEditor() ? acao('editar', 'Editar', '', 'botao leve', id) : '') + '</footer>';
   document.body.appendChild(v); document.body.style.overflow = 'hidden';
   try { history.pushState({ cart: 1 }, ''); } catch (e) {}
   luz(true);
@@ -224,6 +232,7 @@ document.addEventListener('click', function (e) {
     if (location.protocol === 'file:' && APK < 6) return recado('Para adicionar, instale a versão nova do app.');
     entrada.click();
   } else if (q === 'salvar') salvarFicha();
+  else if (q === 'semqr') recado('Esse QR code ainda não foi cadastrado.');
   else if (q === 'nova') irPara('nova');
   else if (q === 'colar') irPara('colar');
   else if (q === 'incluir') incluirNomes();
@@ -248,7 +257,7 @@ document.addEventListener('click', function (e) {
     history.back(); show(); recado('Pronto, o seu fica no topo da lista.');
   } else if (q === 'meu') { set('meuqr', ficha.orig); voltarParaLista('Pronto, o seu fica no topo da lista.'); }
   else if (q === 'apagar') {
-    if (!t.dataset.certeza) { t.dataset.certeza = 1; t.textContent = ligado() ? 'Toque de novo: apaga para todos' : 'Toque de novo para apagar'; return; }
-    remover(ficha.orig); voltarParaLista(ligado() ? 'Pessoa apagada para todos.' : 'Pessoa apagada.');
+    if (!t.dataset.certeza) { t.dataset.certeza = 1; t.textContent = 'Toque de novo: apaga para todos'; return; }
+    remover(ficha.orig); voltarParaLista('Pessoa apagada para todos.');
   }
 });

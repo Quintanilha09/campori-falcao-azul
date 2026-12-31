@@ -94,7 +94,7 @@ public class MainActivity extends Activity {
                     clearHistory = false;
                     view.clearHistory();
                 }
-                // No APK da diretoria, o celular entra sozinho na base compartilhada
+                // O APK do clube já traz o código: a lista de QR Codes aparece sem digitar nada
                 if (url.startsWith("file:") && Chave.CODIGO.length() > 0) {
                     view.evaluateJavascript("window.entrarSozinho&&entrarSozinho('" + Chave.CODIGO + "')", null);
                 }
