@@ -94,6 +94,10 @@ public class MainActivity extends Activity {
                     clearHistory = false;
                     view.clearHistory();
                 }
+                // No APK da diretoria, o celular entra sozinho na base compartilhada
+                if (url.startsWith("file:") && Chave.CODIGO.length() > 0) {
+                    view.evaluateJavascript("window.entrarSozinho&&entrarSozinho('" + Chave.CODIGO + "')", null);
+                }
             }
         });
         setContentView(web);

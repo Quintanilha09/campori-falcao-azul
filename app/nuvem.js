@@ -142,6 +142,17 @@ function textoEstado() {
   return (hora ? 'Atualizado em ' + hora + '.' : 'Ainda não sincronizou.') + falta;
 }
 
+/* O APK da diretoria já traz o código: o celular entra sozinho, até sem internet.
+   Quem tocou em "Sair deste celular" não é colocado de volta. */
+window.entrarSozinho = function (codigo) {
+  var b = base();
+  if (!codigo || b.saiu || b.codigo === codigo) return;
+  b.codigo = codigo; b.quem = b.quem || 'Diretoria'; b.meta = {}; gravarBase(b);
+  b.fila = doCelular(b.quem); gravarBase(b);
+  redesenhar(true);
+  sincronizar();
+};
+
 /* Cartão que aparece no Início, na Lista e na aba QR. */
 function cartaoBase() {
   var b = base();
@@ -152,13 +163,15 @@ function cartaoBase() {
 V.equipe = function () {
   var b = base(), h = '<div style="height:14px"></div>';
   if (!b.codigo) {
-    h += '<div class="caixa"><div class="miolo txt"><p>Quem entra vê e altera a mesma lista e as mesmas carteirinhas. Só para a diretoria.</p>' +
+    h += '<div class="caixa"><div class="miolo txt"><p>Quem entra vê e altera a mesma lista, as mesmas carteirinhas e o mesmo roteiro. Só para a diretoria.</p>' +
       '<input class="campo" id="bnome" maxlength="30" placeholder="Seu nome" aria-label="Seu nome" autocomplete="off" value="' + limpo(b.quem || '') + '">' +
       '<input class="campo" id="bcod" maxlength="40" placeholder="Código do clube" aria-label="Código do clube" autocomplete="off" autocapitalize="none" spellcheck="false">' +
       '<button class="botao" data-base="entrar">Entrar</button><p id="berro" class="erro" role="alert"></p></div></div>' +
       aviso('warning', '', 'Precisa de internet só para entrar e para trocar as informações. Depois, tudo funciona sem sinal.');
   } else {
-    h += caixa('<div class="miolo txt"><p>Você entrou como <b>' + limpo(b.quem) + '</b>.</p><p id="estado">' + textoEstado() + '</p>' +
+    h += caixa('<div class="miolo txt"><p>Você aparece como <b>' + limpo(b.quem) + '</b>.</p><p id="estado">' + textoEstado() + '</p>' +
+      '<input class="campo" id="bnovo" maxlength="30" placeholder="Seu nome" aria-label="Seu nome" autocomplete="off" value="' + (b.quem === 'Diretoria' ? '' : limpo(b.quem)) + '">' +
+      '<button class="botao leve" data-base="nome">Salvar meu nome</button>' +
       (pedindo ? '<button class="botao girando" disabled>Sincronizando…</button>'
         : '<button class="botao" data-base="agora">' + icon('arrows-clockwise') + 'Sincronizar agora</button>') +
       '<button class="botao leve perigo" data-base="sair">Sair deste celular</button></div>') +
@@ -173,7 +186,7 @@ function entrarNaBase() {
   if (!cod) { erro.textContent = 'Escreva o código do clube.'; return $('bcod').focus(); }
   erro.textContent = ''; bt.disabled = true; bt.textContent = 'Entrando…'; bt.classList.add('girando');
   pedir(cod, nome, doCelular(nome)).then(function (d) {
-    var b = base(); b.codigo = cod; b.quem = nome; b.fila = []; b.meta = {}; gravarBase(b);
+    var b = base(); b.codigo = cod; b.quem = nome; b.fila = []; b.meta = {}; delete b.saiu; gravarBase(b);
     aplicar(d); situacao = 'ok';
     if (document.activeElement) document.activeElement.blur();
     show(); recado('Pronto. Este celular está na base da diretoria.');
@@ -189,6 +202,11 @@ document.addEventListener('click', function (e) {
   if (!t) return;
   var q = t.getAttribute('data-base');
   if (q === 'entrar') entrarNaBase();
+  else if (q === 'nome') {
+    var nome = $('bnovo').value.trim(), b2 = base();
+    if (!nome) { recado('Escreva o seu nome.'); return $('bnovo').focus(); }
+    b2.quem = nome; gravarBase(b2); if (document.activeElement) document.activeElement.blur(); show(); recado('Nome salvo.');
+  }
   else if (q === 'agora') {
     // gira pelo menos meio segundo e sempre diz como terminou
     pedindo = true; show();
@@ -202,7 +220,7 @@ document.addEventListener('click', function (e) {
   else if (q === 'sair') {
     var n = base().fila.length;
     if (!t.dataset.certeza) { t.dataset.certeza = 1; t.textContent = n ? 'Há mudanças não enviadas. Toque de novo para sair' : 'Toque de novo para sair'; return; }
-    gravarBase({ quem: base().quem }); situacao = ''; show();
+    gravarBase({ quem: base().quem, saiu: true }); situacao = ''; show();
   }
 });
 document.addEventListener('change', function (e) {
