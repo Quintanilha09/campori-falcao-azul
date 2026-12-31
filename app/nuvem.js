@@ -36,6 +36,8 @@ function doCelular(quem) {
     g[1].forEach(function (t) { var k = 'c:' + g[0] + ':' + t; if (get(k, '') === '1') ops.push({ t: 'i', k: k, v: true, em: 1, quem: quem }); });
   });
   lerCartoes().forEach(function (c) { ops.push({ t: 'c', qr: c.qr, nome: c.nome, info: c.info || '', em: 1, quem: quem }); });
+  var rot = doRoteiro();
+  Object.keys(rot).forEach(function (k) { if (rot[k]) ops.push({ t: 'i', k: k, v: true, em: 1, quem: quem }); });
   return ops;
 }
 
@@ -56,15 +58,18 @@ function pedir(codigo, quem, ops) {
 
 /* Junta o que veio da nuvem com o que está aqui. O que ainda não foi enviado continua valendo. */
 function aplicar(d) {
-  var b = base(), antes = JSON.stringify([lerCartoes(), b.meta, LISTAS.map(function (g) { return g[1].map(function (t) { return get('c:' + g[0] + ':' + t, ''); }); })]);
+  var b = base(), antes = JSON.stringify([lerCartoes(), b.meta, doRoteiro(), LISTAS.map(function (g) { return g[1].map(function (t) { return get('c:' + g[0] + ':' + t, ''); }); })]);
   var presaI = {}, presaC = {};
   b.fila.forEach(function (f) { if (f.t === 'i') presaI[f.k] = 1; else presaC[f.qr] = 1; });
-  var vistos = {};
+  var vistos = {}, rot = doRoteiro();
   d.itens.forEach(function (i) {
     vistos[i.k] = 1;
     if (presaI[i.k]) return;
-    set(i.k, i.v ? '1' : '0'); b.meta[i.k] = { quem: i.quem, em: i.em };
+    if (i.k.indexOf('r:') === 0) rot[i.k] = !!i.v; else set(i.k, i.v ? '1' : '0');
+    b.meta[i.k] = { quem: i.quem, em: i.em };
   });
+  Object.keys(rot).forEach(function (k) { if (rot[k] && !vistos[k] && !presaI[k]) b.fila.push({ t: 'i', k: k, v: true, em: 1, quem: b.quem }); });
+  gravarRoteiro(rot);
   var cartoes = {};
   lerCartoes().forEach(function (c) { cartoes[c.qr] = c; });
   var naNuvem = {};
@@ -90,7 +95,7 @@ function aplicar(d) {
   set('carteirinhas', JSON.stringify(lista));
   b.ok = Date.now();
   gravarBase(b);
-  return antes !== JSON.stringify([lista, b.meta, LISTAS.map(function (g) { return g[1].map(function (t) { return get('c:' + g[0] + ':' + t, ''); }); })]);
+  return antes !== JSON.stringify([lista, b.meta, doRoteiro(), LISTAS.map(function (g) { return g[1].map(function (t) { return get('c:' + g[0] + ':' + t, ''); }); })]);
 }
 
 function redesenhar(tudo) {
@@ -98,7 +103,7 @@ function redesenhar(tudo) {
   var a = document.activeElement;
   if (a && a.tagName === 'INPUT' && a.type !== 'checkbox') return;
   if (tab === 'qr' && (novoQR || $('cart'))) return;
-  if (tab === 'equipe' || (tudo && (tab === 'lista' || tab === 'qr' || tab === 'inicio'))) { var y = window.scrollY; show(); window.scrollTo(0, y); }
+  if (tab === 'equipe' || (tudo && (tab === 'lista' || tab === 'qr' || tab === 'inicio' || tab === 'roteiro'))) { var y = window.scrollY; show(); window.scrollTo(0, y); }
   else { var s = $('estado'); if (s) s.textContent = textoEstado(); }
 }
 

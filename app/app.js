@@ -40,9 +40,10 @@ function contagem(){
 V.inicio=function(){
  var h=hoje(),prox=false;
  var capa='<header class="capa"><div class="clube"><img src="logo_clube.jpg" alt="Logo do clube Falcão Azul"><div><b>Falcão Azul</b><span>Edição Alfa, Barretos 2027</span></div></div><img class="logo" src="logo_campori.webp" alt="VI Campori Sul-Americano: Sempre Desbravador">'+contagem()+'<a class="meuqr" href="#qr">'+icon('qr-code')+'Mostrar meu QR code</a></header>';
- var tempo=DATAS.map(function(d){var cl=d[0]<h?'foi':(!prox&&(prox=true)?'prox':'');return '<li class="'+cl+'"><time datetime="'+d[0]+'">'+d[1]+'<small>'+d[2]+'</small></time><div>'+d[3]+(d[4]?'<em>'+d[4]+'</em>':'')+'</div></li>'}).join('');
+ var tempo=DATAS.map(function(d){var cl=d[0]<h?'foi':(!prox&&(prox=true)?'prox':'');return '<li class="'+cl+'"><time datetime="'+d[0]+'">'+d[1]+'<small>'+d[2]+'</small></time><a href="#roteiro/'+d[0].slice(-2)+'"><div>'+d[3]+(d[4]?'<em>'+d[4]+'</em>':'')+'</div>'+seta+'</a></li>'}).join('');
  var at=function(i,n,t,href){return '<a class="atalho" href="#'+href+'">'+icon(i+'-duotone')+'<b>'+n+'</b><span>'+t+'</span></a>'};
- return capa+pag('<div id="webslot"></div>'+cartaoBase()+
+ return capa+pag('<div id="webslot"></div>'+
+ caixa(lin('check-square','Roteiro do clube','O que fazer em cada dia do Campori','','#roteiro','o'))+cartaoBase()+
  caixa(lin('warning','Boletim 4: o que mudou','Chegada, horários, saúde e saída','','#novo','o'))+
  h2('Nossas datas (edição Alfa)')+caixa('<ul class="tempo">'+tempo+'</ul>')+
  h2('Nossas áreas')+'<div class="grade">'+at('tent','7 × 17,5 m','acampamento','areas/acampamento')+at('cooking-pot','6 × 10 m','cozinha','areas/cozinha')+at('arrow-fat-lines-up','3 m','altura máxima do portal','areas/portal')+at('lightning','220 V','só na cozinha','areas/cozinha')+'</div>'+
@@ -209,7 +210,7 @@ function show(){
  if(!V[tab])tab='inicio';
  $('m').innerHTML=V[tab](p[1]);
  var w=window.WEBBOX;if(w&&$('webslot'))$('webslot').appendChild(w);
- var ativo=tab=='pontos'||tab=='novo'||tab=='equipe'?'inicio':tab=='d'?'docs':tab;
+ var ativo=tab=='pontos'||tab=='novo'||tab=='equipe'||tab=='roteiro'?'inicio':tab=='d'?'docs':tab;
  $('n').innerHTML=MENU.map(function(m){var on=m[0]==ativo;return '<a href="#'+m[0]+'"'+(on?' class="on" aria-current="page"':'')+'><i>'+icon(m[1]+(on?'-fill':''))+'</i>'+m[2]+'</a>'}).join('');
  window.scrollTo(0,guardaY||0);guardaY=null;
  if(tab=='d'&&p[2]){var go=function(){var el=$('p'+p[2]);if(el)el.scrollIntoView()};setTimeout(go,100);setTimeout(go,600)}}
