@@ -4,7 +4,7 @@
 var NUVEM_URL = 'https://zgjhcqjvmqfrkymvkywa.supabase.co/rest/v1/rpc/sincronizar';
 var NUVEM_CHAVE = 'sb_publishable_gEmddwJ1lq-8EIIUIKVTVQ_DQWqJ5X5';  // chave pública, só alcança a função acima
 
-var situacao = '', enviando = null, denovo = false, espera = null;
+var situacao = '', enviando = null, denovo = false, espera = null, pedindo = false;
 
 function base() {
   var b;
@@ -154,7 +154,8 @@ V.equipe = function () {
       aviso('warning', '', 'Precisa de internet só para entrar e para trocar as informações. Depois, tudo funciona sem sinal.');
   } else {
     h += caixa('<div class="miolo txt"><p>Você entrou como <b>' + limpo(b.quem) + '</b>.</p><p id="estado">' + textoEstado() + '</p>' +
-      '<button class="botao" data-base="agora">' + icon('arrows-clockwise') + 'Sincronizar agora</button>' +
+      (pedindo ? '<button class="botao girando" disabled>Sincronizando…</button>'
+        : '<button class="botao" data-base="agora">' + icon('arrows-clockwise') + 'Sincronizar agora</button>') +
       '<button class="botao leve perigo" data-base="sair">Sair deste celular</button></div>') +
       aviso('warning', '', 'Antes de sair de um lugar com sinal, abra o app e confira se não há mudança esperando envio.');
   }
@@ -165,7 +166,7 @@ function entrarNaBase() {
   var nome = $('bnome').value.trim(), cod = $('bcod').value.trim().toLowerCase(), erro = $('berro'), bt = document.querySelector('[data-base="entrar"]');
   if (!nome) { erro.textContent = 'Escreva o seu nome.'; return $('bnome').focus(); }
   if (!cod) { erro.textContent = 'Escreva o código do clube.'; return $('bcod').focus(); }
-  erro.textContent = ''; bt.disabled = true; bt.textContent = 'Entrando…';
+  erro.textContent = ''; bt.disabled = true; bt.textContent = 'Entrando…'; bt.classList.add('girando');
   pedir(cod, nome, doCelular(nome)).then(function (d) {
     var b = base(); b.codigo = cod; b.quem = nome; b.fila = []; b.meta = {}; gravarBase(b);
     aplicar(d); situacao = 'ok';
@@ -173,7 +174,7 @@ function entrarNaBase() {
     show(); recado('Pronto. Este celular está na base da diretoria.');
     if (base().fila.length) sincronizar();
   }).catch(function (e) {
-    bt.disabled = false; bt.textContent = 'Entrar';
+    bt.disabled = false; bt.textContent = 'Entrar'; bt.classList.remove('girando');
     erro.textContent = e === 'codigo' ? 'Código não confere. Peça de novo à diretoria.' : 'Não consegui conectar. Confira a internet e tente de novo.';
   });
 }
@@ -183,7 +184,16 @@ document.addEventListener('click', function (e) {
   if (!t) return;
   var q = t.getAttribute('data-base');
   if (q === 'entrar') entrarNaBase();
-  else if (q === 'agora') sincronizar();
+  else if (q === 'agora') {
+    // gira pelo menos meio segundo e sempre diz como terminou
+    pedindo = true; show();
+    var minimo = new Promise(function (ok) { setTimeout(ok, 600); });
+    Promise.all([sincronizar(), minimo]).then(function () {
+      pedindo = false;
+      if (location.hash === '#equipe') show();
+      recado(situacao === 'ok' ? 'Tudo atualizado.' : textoEstado());
+    });
+  }
   else if (q === 'sair') {
     var n = base().fila.length;
     if (!t.dataset.certeza) { t.dataset.certeza = 1; t.textContent = n ? 'Há mudanças não enviadas. Toque de novo para sair' : 'Toque de novo para sair'; return; }

@@ -33,9 +33,15 @@ public class Updater {
 
     /** Devolve a pasta da nova versão, ou null se já está atualizado. */
     public static File update(String baseUrl, int currentVersion, Source current, File root) throws Exception {
+        return update(baseUrl, currentVersion, current, root, null);
+    }
+
+    /** O mesmo, avisando quando há versão nova e o download vai começar. */
+    public static File update(String baseUrl, int currentVersion, Source current, File root, Runnable comecou) throws Exception {
         String text = new String(read(download(baseUrl + "version.txt?t=" + System.currentTimeMillis())), "UTF-8");
         Manifest m = parse(text);
         if (m.version <= currentVersion) return null;
+        if (comecou != null) comecou.run();
         File staging = new File(root, "baixando");
         for (String[] f : m.files) {
             File out = new File(staging, f[1]);

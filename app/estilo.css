@@ -203,3 +203,45 @@ button.lin.mapa{width:100%;text-align:left}
 #filme video{flex:1;min-height:0;width:100%;object-fit:contain;padding-bottom:env(safe-area-inset-bottom)}
 .quem{display:block;color:var(--muted);font-size:13px}
 .erro{color:var(--red);font-size:14px;margin:4px 0 0}
+
+/* resposta ao toque */
+a[href],button,summary,label{transition:transform .12s ease,background-color .15s ease,filter .15s ease,opacity .15s ease}
+a.lin.apertou,button.lin.apertou,summary.apertou,label.apertou,.video.apertou{background-color:var(--tint)}
+a.lin.apertou .ico,button.lin.apertou .ico,summary.apertou .badge,.video.apertou .mini{transform:scale(.9)}
+.lin .ico,summary .badge,.video .mini{transition:transform .12s ease}
+.botao.apertou,.atalho.apertou,.cartao.apertou{transform:scale(.96);filter:brightness(.86)}
+.foto.apertou,.doc a.apertou{transform:scale(.98);filter:brightness(.88)}
+.abas a.apertou{transform:scale(.95);background-color:#fff}
+.volta.apertou{opacity:.55;transform:translateX(-3px)}
+nav a.apertou{transform:scale(.9)}
+nav a.apertou:not(.on) i{background:var(--tint)}
+header button.apertou{transform:scale(.88);filter:brightness(1.6)}
+#ver header button:last-child.apertou,#cart header button.apertou{filter:brightness(.82)}
+#ver header button.fim{opacity:.35}
+.botao[data-certeza]{background:var(--red)!important;color:#fff!important;animation:treme .35s}
+.entra{animation:entra .2s ease-out}
+nav a.pula i{animation:pula .3s ease-out}
+input.marcou{animation:pula .32s ease-out}
+input.desmarcou{animation:encolhe .2s ease-out}
+details[open]>.dentro,details[open]>label{animation:entra .18s ease-out}
+#recado{animation:sobe .22s ease-out}
+#ver,#cart,#filme{animation:surge .18s ease-out}
+#ver .tela.suave{transition:transform .2s ease,width .2s ease,height .2s ease}
+.rola.carregando:after,.girando:before{content:'';display:block;width:1.1em;height:1.1em;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:gira .7s linear infinite;flex:none}
+.rola.carregando:after{position:absolute;left:50%;top:50%;margin:-19px;width:38px;height:38px;color:#fff}
+.botao:disabled{opacity:.75}
+@keyframes entra{from{opacity:0;transform:translateY(10px)}}
+@keyframes surge{from{opacity:0}}
+@keyframes sobe{from{opacity:0;transform:translateY(16px)}}
+@keyframes pula{40%{transform:scale(1.22)}}
+@keyframes encolhe{50%{transform:scale(.82)}}
+@keyframes treme{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes gira{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
+
+/* prova com o vídeo sempre à vista */
+.prova{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px}
+.prova>details{border:0;border-radius:0;margin:0}
+.prova>.video{border-top:1px solid var(--line);padding:10px 16px}
+.prova>.video .mini{width:56px;height:56px}
+.prova>.video b{color:var(--royal)}

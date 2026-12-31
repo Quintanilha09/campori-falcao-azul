@@ -155,7 +155,17 @@ public class MainActivity extends Activity {
                         public InputStream open(String path) throws IOException {
                             return MainActivity.this.open(dir, path);
                         }
-                    }, root);
+                    }, root, new Runnable() {
+                        @Override
+                        public void run() {
+                            runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (!isDestroyed()) toast("Baixando a versão nova. Deixe o app aberto até aparecer “atualizado”.");
+                                }
+                            });
+                        }
+                    });
                 } catch (Exception e) {
                     failed = true;
                 }

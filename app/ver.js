@@ -10,7 +10,10 @@ function abrir(src, titulo) {
   var area = v.querySelector('.rola'), img = v.querySelector('img');
   var mapa = MAPAS.filter(function (m) { return src === 'mapas/' + m[0] + '.jpg'; })[0];
   Z = { area: area, img: img, tela: v.querySelector('.tela'), e: 1, x: 0, y: 0, min: 1, max: 1, lad: mapa && mapa[3], id: mapa && mapa[0], pecas: {} };
-  img.onload = ajustar; img.src = src;
+  area.classList.add('carregando');
+  img.onload = function () { area.classList.remove('carregando'); ajustar(); };
+  img.onerror = function () { area.classList.remove('carregando'); recado('Não consegui abrir a imagem.'); };
+  img.src = src;
   var dedos = {}, ultimo = 0, moveu = false;
   function meio() {
     var k = Object.keys(dedos), a = dedos[k[0]], b = dedos[k[1]] || a;
@@ -34,7 +37,7 @@ function abrir(src, titulo) {
     var p = dedos[ev.pointerId]; delete dedos[ev.pointerId];
     if (ev.type !== 'pointerup' || moveu || Object.keys(dedos).length) return;
     var t = Date.now();
-    if (t - ultimo < 320) { if (Z.e > Z.min * 1.5) ajustar(); else zoomEm(Z.min * 4 / Z.e, p.x, p.y); t = 0; }
+    if (t - ultimo < 320) { suave(); if (Z.e > Z.min * 1.5) ajustar(); else zoomEm(Z.min * 4 / Z.e, p.x, p.y); t = 0; }
     ultimo = t;
   }
   area.addEventListener('pointerup', soltar);
@@ -61,8 +64,16 @@ function desenhar() {
   var W = Z.area.clientWidth, H = Z.area.clientHeight, w = Z.W * Z.e, h = Z.H * Z.e;
   Z.x = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, Z.x));
   Z.y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, Z.y));
+  var cab = Z.area.parentNode.querySelectorAll('[data-zm]');
+  cab[0].classList.toggle('fim', Z.e <= Z.min * 1.001); cab[1].classList.toggle('fim', Z.e >= Z.max * 0.999);
   Z.tela.style.width = w + 'px'; Z.tela.style.height = h + 'px'; Z.tela.style.transform = 'translate(' + Z.x + 'px,' + Z.y + 'px)';
   if (Z.lad) ladrilhos(W, H);
+}
+/* Zoom por botão ou dois toques desliza em vez de saltar. */
+function suave() {
+  if (!Z) return;
+  var t = Z.tela; t.classList.add('suave'); clearTimeout(t.fimSuave);
+  t.fimSuave = setTimeout(function () { t.classList.remove('suave'); }, 230);
 }
 /* Mapa grande: só carrega os pedaços nítidos que estão na tela. */
 function ladrilhos(W, H) {

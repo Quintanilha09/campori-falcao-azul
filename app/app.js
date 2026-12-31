@@ -138,7 +138,7 @@ V.provas=function(sub){
  if(sub=='equipes'){
   h+=aviso('clock','','Todas num único dia, com tempo contado. Para o troféu: no mínimo 5 das 8 atividades (a P6 vale 2). A oitava é o Desbrava Cross, que o Manual de Eventos não detalha.')+
   h2('Vídeo: visão geral')+caixa(videoLinha('intro','Como funcionam as provas e o troféu','23 segundos'))+h2('Quem escalar')+
-  PROVAS.map(function(p){return det('<span class="badge">'+p[0]+'</span><div><b>'+p[1]+'</b><small>'+p[2]+'</small></div>',videoLinha(p[0].toLowerCase(),'Assistir à explicação',VIDEOS[p[0].toLowerCase()])+(p[0]=='P1'||p[0]=='P4'?'<p><small>O vídeo não mostra o final com o diretor na água. Está no texto abaixo.</small></p>':'')+'<p><b>Equipe:</b> '+p[3]+'</p><p><b>Treinar:</b> '+p[4]+'</p>')}).join('')+
+  PROVAS.map(function(p){return '<div class="prova">'+det('<span class="badge">'+p[0]+'</span><div><b>'+p[1]+'</b><small>'+p[2]+'</small></div>',(p[0]=='P1'||p[0]=='P4'?'<p><small>O vídeo não mostra o final com o diretor na água. Está no texto abaixo.</small></p>':'')+'<p><b>Equipe:</b> '+p[3]+'</p><p><b>Treinar:</b> '+p[4]+'</p>')+videoLinha(p[0].toLowerCase(),'Ver o vídeo da '+p[0],VIDEOS[p[0].toLowerCase()])+'</div>'}).join('')+
   '<p class="nota">Vídeos: perfil ScarfClub (@scarfclub_) no Instagram.</p>'+
   caixa(lin('files','Abrir o Manual de Eventos','','','#d/eventos'));
  }else if(sub=='estudo'){
@@ -173,7 +173,7 @@ V.pontos=function(){
 var PDF={manual:'Manual de Orientações - Campori 2027',boletim4:'Boletim Oficial 04-2026 - Campori 2027',boletim:'Boletim Oficial 02-2026 - Campori 2027',eventos:'Manual de Eventos - Campori 2027',camping:'Planta do acampamento APS',cozinha:'Planta das cozinhas APS',apostila:'Apostila de estudos - Campori 2027',portal:'Portal Falcão Azul - medidas'};
 var NO_APK=location.protocol=='file:',APK_NOVO=/CamporiApp\/\d+/.test(navigator.userAgent),PRONTO={};
 function botao(id){return PDF[id]?'<button class="botao baixar" data-baixar="'+id+'">'+icon('download-simple')+'Baixar PDF</button>':''}
-function recado(t){var r=$('recado');if(!r){r=document.createElement('div');r.id='recado';r.setAttribute('role','status');document.body.appendChild(r)}r.textContent=t;clearTimeout(r.t);r.t=setTimeout(function(){r.remove()},5000)}
+function recado(t){var r=$('recado');if(r){clearTimeout(r.t);r.remove()}r=document.createElement('div');r.id='recado';r.setAttribute('role','status');document.body.appendChild(r);r.textContent=t;r.t=setTimeout(function(){r.remove()},5000)}
 function entregar(id){
  var f=PRONTO[id],nome=PDF[id]+'.pdf';
  var a=function(){var u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=nome;document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)};
@@ -182,7 +182,7 @@ function entregar(id){
  else a()}
 function baixar(id){
  if(NO_APK){
-  if(APK_NOVO)location.href='app://baixar?f=pdf/'+id+'.pdf&n='+encodeURIComponent(PDF[id]+'.pdf');
+  if(APK_NOVO)recado('Salvando o PDF…'),location.href='app://baixar?f=pdf/'+id+'.pdf&n='+encodeURIComponent(PDF[id]+'.pdf');
   else recado('Para baixar, instale a versão nova do app. Suas marcações continuam salvas.');
   return}
  if(PRONTO[id])return entregar(id);
@@ -217,7 +217,7 @@ document.addEventListener('click',function(e){
  var t=e.target.closest&&e.target.closest('[data-z],[data-zm],[data-fechar],[data-troca],[data-baixar]');if(!t)return;
  if(t.hasAttribute('data-baixar'))baixar(t.getAttribute('data-baixar'));
  else if(t.hasAttribute('data-z'))abrir(t.getAttribute('data-z'),t.getAttribute('data-t'));
- else if(t.hasAttribute('data-zm')){zoomEm(t.getAttribute('data-zm')=='1'?1.6:1/1.6,Z.area.clientWidth/2,Z.area.clientHeight/2)}
+ else if(t.hasAttribute('data-zm')){suave();zoomEm(t.getAttribute('data-zm')=='1'?1.6:1/1.6,Z.area.clientWidth/2,Z.area.clientHeight/2)}
  else if(t.hasAttribute('data-fechar'))history.back();
  else guardaY=Math.min(window.scrollY,document.querySelector('.topo').offsetHeight)});
 document.addEventListener('change',function(e){var k=e.target.getAttribute('data-k');if(k){set(k,e.target.checked?'1':'0');var y=window.scrollY;$('m').innerHTML=V.lista();window.scrollTo(0,y)}});

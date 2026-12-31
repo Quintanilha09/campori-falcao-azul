@@ -116,10 +116,10 @@ document.addEventListener('click', function (e) {
   else if (q === 'fechar') history.back();
   else if (q === 'principal') {
     var l = lerCartoes(); l.forEach(function (c) { if (c.id === id) set('meuqr', c.qr); }); l.sort(function (x, y) { return (y.id === id) - (x.id === id); });
-    gravarCartoes(l); history.back(); show();
+    gravarCartoes(l); history.back(); show(); recado(ligado() ? 'Pronto, essa é a sua neste celular.' : 'Pronto, ela aparece primeiro.');
   } else if (q === 'apagar') {
     if (!t.dataset.certeza) { t.dataset.certeza = 1; t.textContent = ligado() ? 'Toque de novo: apaga para todos' : 'Toque de novo para apagar'; return; }
     var x = lerCartoes().filter(function (c) { return c.id === id; })[0];
-    gravarCartoes(lerCartoes().filter(function (c) { return c.id !== id; })); if (x) mudou({ t: 'c', qr: x.qr, apagado: true }); history.back(); show();
+    gravarCartoes(lerCartoes().filter(function (c) { return c.id !== id; })); if (x) mudou({ t: 'c', qr: x.qr, apagado: true }); history.back(); show(); recado(ligado() ? 'Carteirinha apagada para todos.' : 'Carteirinha apagada.');
   }
 });
