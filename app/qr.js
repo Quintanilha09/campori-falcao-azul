@@ -56,6 +56,25 @@ function filtrarPessoas() {
   if ($('nada')) $('nada').hidden = n > 0;
 }
 
+/* Lista numerada para colar no WhatsApp ou onde precisar. */
+function textoDosNomes() { return pessoas().map(function (c, i) { return (i + 1) + '. ' + c.nome; }).join('\n'); }
+function copiarNomes() {
+  var texto = textoDosNomes(), n = pessoas().length;
+  var ok = function () { $('copia').innerHTML = ''; recado(n + (n > 1 ? ' nomes copiados.' : ' nome copiado.') + ' Agora é só colar.'); };
+  var t = document.createElement('textarea');
+  t.value = texto; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, texto.length);
+  var foi = false;
+  try { foi = document.execCommand('copy'); } catch (e) { }
+  t.remove();
+  if (foi) return ok();
+  var naMao = function () {  // o celular não deixou copiar: mostra o texto já selecionado
+    $('copia').innerHTML = '<p class="nota">Segure o dedo no texto e toque em Copiar.</p><textarea class="campo" id="copiatexto" rows="8" readonly>' + limpo(texto) + '</textarea>';
+    $('copiatexto').select();
+  };
+  if (navigator.clipboard) navigator.clipboard.writeText(texto).then(ok, naMao); else naMao();
+}
+
 function telaLista() {
   var a = pessoas(), meu = a.filter(function (c) { return c.qr === get('meuqr', '') && temQR(c); })[0];
   var faltam = a.filter(function (c) { return !temQR(c); }).length, edita = ehEditor(), h = '<div style="height:14px"></div>';
@@ -68,6 +87,7 @@ function telaLista() {
     h += h2('Inscritos (' + a.length + ')');
     if (a.length) h += '<p class="nota">' + (edita ? (a.length - faltam) + ' com QR code' + (faltam ? ', ' + faltam + ' sem. ' : '. ') : '') + 'Toque no nome para mostrar o QR.</p>';
     if (temAcesso()) h += '<p class="nota" id="estado">' + textoEstado() + '</p>';
+    if (a.length) h += '<button class="botao leve" data-qr="copiar">' + icon('files') + 'Copiar todos os nomes</button><div id="copia"></div>';
     if (edita) h += '<button class="botao" data-qr="nova">' + icon('plus') + 'Adicionar pessoa</button>' +
       '<button class="botao leve" data-qr="colar">' + icon('list-numbers') + 'Adicionar vários nomes de uma vez</button>';
     if (a.length > 5) h += '<div class="busca">' + icon('magnifying-glass') + '<input type="search" id="qp" placeholder="Buscar por nome ou unidade" aria-label="Buscar pessoa" value="' + limpo(filtroQR.texto) + '"></div>';
@@ -233,6 +253,7 @@ document.addEventListener('click', function (e) {
     entrada.click();
   } else if (q === 'salvar') salvarFicha();
   else if (q === 'semqr') recado('Esse QR code ainda não foi cadastrado.');
+  else if (q === 'copiar') copiarNomes();
   else if (q === 'nova') irPara('nova');
   else if (q === 'colar') irPara('colar');
   else if (q === 'incluir') incluirNomes();

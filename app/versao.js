@@ -1,2 +1,2 @@
-var VERSAO="23 de 31/12/2026";
-var NOVIDADE="<p><b>Novidade:</b> os uniformes agora aparecem com o nome ao lado da letra: A (gala), B (do Clube) e C (da Associação). A explicação fica em Regras, aba Uniformes.</p>";
+var VERSAO="24 de 01/01/2027";
+var NOVIDADE="<p><b>Novidade:</b> na aba QR, o botão Copiar todos os nomes copia a lista de inscritos para colar no WhatsApp.</p>";
