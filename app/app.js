@@ -39,13 +39,13 @@ function contagem(){
 
 V.inicio=function(){
  var h=hoje(),prox=false;
- var capa='<header class="capa"><div class="clube"><img src="logo_clube.jpg" alt="Logo do clube Falcão Azul"><div><b>Falcão Azul</b><span>Edição Alfa, Barretos 2027</span></div></div><img class="logo" src="logo_campori.webp" alt="VI Campori Sul-Americano: Sempre Desbravador">'+contagem()+'<a class="meuqr" href="#qr">'+icon('qr-code')+'Mostrar meu QR code</a><button class="qrclube" data-qr="clube">'+icon('qr-code')+'Mostrar QR do clube</button></header>';
+ var capa='<header class="capa"><div class="clube"><img src="logo_clube.jpg" alt="Logo do clube Falcão Azul"><div><b>Falcão Azul</b><span>Edição Alpha, Barretos 2027</span></div></div><img class="logo" src="logo_campori.webp" alt="VI Campori Sul-Americano: Sempre Desbravador">'+contagem()+'<a class="meuqr" href="#qr">'+icon('qr-code')+'Mostrar meu QR code</a><button class="qrclube" data-qr="clube">'+icon('qr-code')+'Mostrar QR do clube</button></header>';
  var tempo=DATAS.map(function(d){var cl=d[0]<h?'foi':(!prox&&(prox=true)?'prox':'');return '<li class="'+cl+'"><time datetime="'+d[0]+'">'+d[1]+'<small>'+d[2]+'</small></time><a href="#roteiro/'+d[0].slice(-2)+'"><div>'+d[3]+(d[4]?'<em>'+d[4]+'</em>':'')+'</div>'+seta+'</a></li>'}).join('');
  var at=function(i,n,t,href){return '<a class="atalho" href="#'+href+'">'+icon(i+'-duotone')+'<b>'+n+'</b><span>'+t+'</span></a>'};
  return capa+pag('<div id="webslot"></div>'+
  caixa(lin('check-square','Roteiro do clube','O que fazer em cada dia do Campori','','#roteiro','o'))+
  caixa(lin('warning','Boletim 4: o que mudou','Chegada, horários, saúde e saída','','#novo','o'))+
- h2('Nossas datas (edição Alfa)')+caixa('<ul class="tempo">'+tempo+'</ul>')+
+ h2('Nossas datas (edição Alpha)')+caixa('<ul class="tempo">'+tempo+'</ul>')+
  h2('Nossas áreas')+'<div class="grade">'+at('tent','7 × 17,5 m','acampamento','areas/acampamento')+at('cooking-pot','6 × 10 m','cozinha','areas/cozinha')+at('arrow-fat-lines-up','3 m','altura máxima do portal','areas/portal')+at('lightning','220 V','só na cozinha','areas/cozinha')+'</div>'+
  h2('Nunca esquecer')+caixa(lin('users-three','Desbravador nunca anda sozinho')+lin('book-open','Bíblia em todos os programas','Há inspeção surpresa')+lin('cloud-rain','Capa de chuva sempre junto')+lin('drop','Beber água, usar boné e protetor solar')+lin('identification-badge','Não perder a pulseira','Outra custa R$ 50')+lin('sign-out','Ninguém sai do estádio durante a programação'))+
  h2('Mais')+caixa(lin('map-trifold','Mapas do parque','Portões, postos médicos, ônibus e lojas','','#areas')+lin('trophy','Ver a pontuação','5.000 pontos mais 550 de bônus','','#pontos','o')+lin('map-pin','Local','Parque do Peão, Rodovia SP 326, km 428, Barretos/SP'))+
@@ -54,7 +54,7 @@ V.inicio=function(){
 /* boletim 4 */
 V.novo=function(){
  var horas=function(a){return caixa(a.map(function(x){return '<div class="lin"><div><b>'+x[0]+'</b><small>'+x[1]+'</small></div></div>'}).join(''))};
- var h='<p class="nota">Boletim Oficial nº 04, de 31/12/2026. O que vale para a UCB na edição Alfa.</p>'+
+ var h='<p class="nota">Boletim Oficial nº 04, de 31/12/2026. O que vale para a UCB na edição Alpha.</p>'+
  h2('Chegada, terça 05/01')+marcas(['Entrada da 0h às 18h. Depois das 18h, o veículo segue direto ao portão','Ônibus entra na fila da <b>triagem Norte</b> (SP-326, km 431, acesso Rio das Pedras) e recebe o adesivo. Não precisa de documentos ali','Identificar a União no vidro da frente','<b>Portão G</b>: check-in dentro do ônibus, todos sentados','<b>Rodoviária 8</b>: descarregar tudo em até 30 minutos, antes de levar as bagagens','Carros e caminhões não passam pela triagem: vão direto ao Portão G, descarregam em até 30 minutos e estacionam fora do parque','Não há cota de estacionamento por clube. Veículo sem autorização pode ser guinchado'],'check-circle-fill')+
  h2('Saída, domingo 10/01')+marcas(['Área desmontada, limpa e <b>vistoriada</b> antes de o ônibus ser liberado','Veículos entram a partir das 8h','Mesmo portão e mesma rodoviária da chegada. Avisar o motorista','Clube pronto na Rodoviária 8 e embarque em até 30 minutos','Carros e caminhões entram pelo Portão G e carregam em até 30 minutos'],'check-circle-fill')+
  h2('Horários')+horas([['Restaurantes','Café 6h às 7h30, almoço 12h às 14h, jantar 18h às 19h30'],['EXPO, alimentação, Berrantão e mercado','Terça a quinta: 8h às 19h30. Sexta: 8h às 18h. Sábado: 22h à 0h. Domingo: 9h às 14h'],['Secretaria Geral (ao lado do Portão D)','Terça: 0h às 20h. Quarta a sábado: 8h às 18h30. Domingo: 8h às 12h'],['Ouvidoria','Terça a sábado: 8h às 23h. Domingo: 8h às 12h'],['Praça do Desbravador (Peãozinho)','8h30 às 18h30'],['Sala da Calma','Arena: 7h às 12h e 17h às 23h. Central: 7h às 23h'],['Perecíveis para a cozinha','8h às 9h e 16h às 17h, de terça a domingo']])+

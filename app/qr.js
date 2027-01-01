@@ -204,7 +204,7 @@ function abrirCartao(id) {
   if (!c) return;
   var v = document.createElement('div'); v.id = 'cart'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Carteirinha');
   v.innerHTML = '<header>' + acao('fechar', '', 'x', '') + '</header><div class="meio"><div class="qr">' + desenhoQR(c.qr) + '</div><b>' + limpo(c.nome) + '</b>' +
-    (c.info ? '<p>' + limpo(c.info) + '</p>' : '') + '<small>Falcão Azul, APS - UCB, edição Alfa</small></div><footer>' +
+    (c.info ? '<p>' + limpo(c.info) + '</p>' : '') + '<small>Falcão Azul, APS - UCB, edição Alpha</small></div><footer>' +
     (c.qr !== get('meuqr', '') ? acao('principal', 'É o meu', 'star', 'botao leve', id) : '') + (ehEditor() ? acao('editar', 'Editar', '', 'botao leve', id) : '') + '</footer>';
   document.body.appendChild(v); document.body.style.overflow = 'hidden';
   try { history.pushState({ cart: 1 }, ''); } catch (e) {}
@@ -212,7 +212,7 @@ function abrirCartao(id) {
 }
 function abrirClube() {
   var v = document.createElement('div'); v.id = 'cart'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'QR do clube');
-  v.innerHTML = '<header>' + acao('fechar', '', 'x', '') + '</header><div class="meio"><div class="qr">' + desenhoQR(QR_CLUBE) + '</div><b>Clube Falcão Azul</b><p>QR do clube</p><small>APS - UCB, edição Alfa</small></div><footer></footer>';
+  v.innerHTML = '<header>' + acao('fechar', '', 'x', '') + '</header><div class="meio"><div class="qr">' + desenhoQR(QR_CLUBE) + '</div><b>Clube Falcão Azul</b><p>QR do clube</p><small>APS - UCB, edição Alpha</small></div><footer></footer>';
   document.body.appendChild(v); document.body.style.overflow = 'hidden';
   try { history.pushState({ cart: 1 }, ''); } catch (e) {}
   luz(true);

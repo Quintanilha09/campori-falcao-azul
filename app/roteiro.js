@@ -2,7 +2,7 @@
 /* Cada item oficial: [ordem no dia em minutos, quando, título, detalhe, [link, texto do link]] */
 var ROTEIRO = {
  '04': { sem: 'seg', nome: 'Segunda', titulo: 'Antes de sair', itens: [
-  [480, 'Até hoje', 'Trocar nomes no SGC', 'Último dia da edição Alfa.'],
+  [480, 'Até hoje', 'Trocar nomes no SGC', 'Último dia da edição Alpha.'],
   [600, 'Antes de viajar', 'Conferir a lista do que levar', 'Documentos, acampamento, cozinha e uniformes A e B completos.', ['#lista', 'Abrir a lista']],
   [720, 'Antes de viajar', 'Combinar a chegada com o motorista', 'Triagem Norte, Portão G, Rodoviária 8. A saída é pelos mesmos.']] },
  '05': { sem: 'ter', nome: 'Terça', titulo: 'Chegada e montagem', mercado: '8h às 19h30', itens: [
