@@ -90,13 +90,19 @@ V.areas=function(sub){
 /* regras */
 V.regras=function(sub){
  sub=sub||'proibido';
- var h=abas([['regras','Proibido'],['regras/permitido','Permitido'],['regras/atencao','Atenção']],sub=='proibido'?'regras':'regras/'+sub);
+ var h=abas([['regras','Proibido'],['regras/permitido','Permitido'],['regras/atencao','Atenção'],['regras/uniformes','Uniformes']],sub=='proibido'?'regras':'regras/'+sub);
  if(sub=='proibido'){
   h+=aviso('prohibit','O forninho não pode','São proibidos micro-ondas, forno elétrico e qualquer aparelho resistivo (por exemplo air fryer, sanduicheira, chaleira e panela elétricas).','r')+
   [['Patinete','prohibit','Desbravador não pode andar de patinete. Líderes e staff só com capacete, e nunca na área central nem ao redor da Arena'],['Levar','package','Animais, equipamento de som, televisor, fogos, laser e botijão de gás'],['Acampamento','tent','Cavar buracos, cruzar cercas, cortar árvores ou bambus do parque, usar cordas das barracas como varal, portal acima de 3 m ou não reciclável, propaganda de escola'],['Cozinha','cooking-pot','Ligação elétrica irregular, vender refeição, pedir marmita ou delivery na portaria'],['Arena','music-notes','Apito, tambor, flauta, buzina, laser, flash, fogos, fumaça colorida, banquinho na arquibancada'],['Comportamento','users-three','Andar sozinho, namoro com contato físico, circular após o silêncio, som pessoal sem autorização, sair do parque sem o diretor e autorização escrita'],['Roupa','t-shirt','Joias e bijuterias, short curto, calça justa, andar sem camisa'],['Pessoas','user-circle','Quem não está inscrito, trocar nome fora do SGC, motorista acampando, visitante depois das 18h'],['Apresentações','flag-banner','Grito de guerra parecido com música secular; música feita com inteligência artificial desclassifica']].map(function(r){
    var n=IC[r[1]]?r[1]:'prohibit';return det('<span class="ico r">'+icon(n)+'</span><div><b>'+r[0]+'</b></div>','<p>'+r[2]+'.</p>').replace('<details>','<details open>')}).join('');
  }else if(sub=='permitido'){
   h+=marcas(['Fogão a gás com botijão obtido no parque','Cozinha própria ou restaurante credenciado','Dividir cozinha (até 3 clubes) e portal (com 1 clube da mesma União)','Bandeiras de cidade, estado e país','Rádio FM com fone para tradução','Trocar pins e insígnias','Filhos da diretoria menores de 10 anos, inscritos e com seguro'],'check-circle-fill','g');
+ }else if(sub=='uniformes'){
+  h+=[['A (gala)','Camisa cáqui dos 10 aos 15 anos, branca a partir dos 16. Calça ou saia e cinto verde-petróleo, meias, sapato ou tênis preto e lenço amarelo. Faixa de especialidades para quem tem.','Sábado de manhã e, na sexta, quem participa da investidura.'],
+   ['B (atividades do Clube)','Camiseta e roupa de atividades do Falcão Azul, com o lenço.','Nos demais momentos do Campori.'],
+   ['C (atividades da Associação)','O uniforme de atividades definido pela APS. Na dúvida, confirmar com a Associação.','Quinta, no projeto social, e domingo, no encerramento.']]
+   .map(function(u){return caixa('<div class="miolo txt"><b>Uniforme '+u[0]+'</b><p>'+u[1]+'</p><p><b>Quando:</b> '+u[2]+'</p></div>')}).join('')+
+   aviso('warning','Levem os três completos','O manual diz que o A e o B serão inspecionados, e a tabela de pontos cita o A e o C.');
  }else{
   h+=marcas(['Chuva forte prevista: colchões e mochilas em sacos plásticos durante o dia','Não há pediatra no Campori: criança vai para hospital de Barretos ou Rio Preto','Falta de turno de profissional de saúde ou segurança tira o dobro dos pontos','A organização não recebe encomendas','Day Pass só de quarta a sexta, 8h às 18h, R$ 185 por dia'],'warning');
  }
@@ -143,10 +149,11 @@ document.addEventListener('click',function(e){
  else if(q==='apagar'){if(!t.dataset.certeza){t.dataset.certeza=1;t.textContent='Apagar para todos?';return}
   guardarItem(k,false);if(editandoItem===k){editandoItem=null;rascItem=''}refazerLista();recado('Item apagado.')}
 });
+var ROTULO={'Uniformes A, B e C completos':'Uniformes completos: A (gala), B (do Clube) e C (da Associação)'};
 V.lista=function(){
  var tot=0,ok=0,h='';
  var op={};[].forEach.call(document.querySelectorAll('details[data-i][open]'),function(d){op[d.dataset.i]=1});
- LISTAS.forEach(function(g,i){var n=0,b=g[1].map(function(t){var k='c:'+g[0]+':'+t,c=get(k,'')=='1';tot++;if(c){ok++;n++}return '<label><input type="checkbox" data-k="'+k+'"'+(c?' checked':'')+'><span>'+t+'</span></label>'}).join('');
+ LISTAS.forEach(function(g,i){var n=0,b=g[1].map(function(t){var k='c:'+g[0]+':'+t,c=get(k,'')=='1';tot++;if(c){ok++;n++}return '<label><input type="checkbox" data-k="'+k+'"'+(c?' checked':'')+'><span>'+(ROTULO[t]||t)+'</span></label>'}).join('');
   h+='<details data-i="'+i+'"'+(op[i]?' open':'')+'><summary><div><b>'+g[0]+'</b><small>'+n+' de '+g[1].length+'</small><span class="barra"><i style="display:block;width:'+(100*n/g[1].length)+'%"></i></span></div>'+seta+'</summary>'+b+'</details>'});
  var meus=grupoClube(op.x);tot+=meus.total;ok+=meus.n;h+=meus.h;
  var p=Math.round(100*ok/tot);

@@ -3,7 +3,7 @@
 var ROTEIRO = {
  '04': { sem: 'seg', nome: 'Segunda', titulo: 'Antes de sair', itens: [
   [480, 'Até hoje', 'Trocar nomes no SGC', 'Último dia da edição Alpha.'],
-  [600, 'Antes de viajar', 'Conferir a lista do que levar', 'Documentos, acampamento, cozinha e uniformes A e B completos.', ['#lista', 'Abrir a lista']],
+  [600, 'Antes de viajar', 'Conferir a lista do que levar', 'Documentos, acampamento, cozinha e uniformes A (gala), B (do Clube) e C (da Associação) completos.', ['#lista', 'Abrir a lista']],
   [720, 'Antes de viajar', 'Combinar a chegada com o motorista', 'Triagem Norte, Portão G, Rodoviária 8. A saída é pelos mesmos.']] },
  '05': { sem: 'ter', nome: 'Terça', titulo: 'Chegada e montagem', mercado: '8h às 19h30', itens: [
   [0, '0h às 18h', 'Chegada ao Parque do Peão', 'Ônibus: triagem Norte (SP-326, km 431, acesso Rio das Pedras), check-in no Portão G, descarga na Rodoviária 8 em até 30 minutos. Carros e caminhões vão direto ao Portão G.', ['#novo', 'Detalhes da chegada']],
@@ -15,20 +15,20 @@ var ROTEIRO = {
   [480, 'O dia', 'Provas e Desbrava Cross', 'Para o troféu: participar de no mínimo 5 das 8 atividades. Cada uma tem tempo máximo; ao terminar, seguir para a próxima.', ['#provas', 'Ver provas e vídeos']]],
   falta: 'O horário de início e a ordem das provas.' },
  '07': { sem: 'qui', nome: 'Quinta', titulo: 'Projeto social', mercado: '8h às 19h30', itens: [
-  [480, 'Manhã', 'Projeto social (só a diretoria)', 'Uniforme C. Deixar combinado quem fica com os desbravadores.']],
+  [480, 'Manhã', 'Projeto social (só a diretoria)', 'Uniforme C (da Associação). Deixar combinado quem fica com os desbravadores.']],
   falta: 'O que o clube faz no resto do dia.' },
  '08': { sem: 'sex', nome: 'Sexta', titulo: 'Investidura', mercado: '8h às 18h (fecha mais cedo)', itens: [
-  [1200, 'Noite', 'Investidura, com fogos', 'Classes de Líder, Líder Máster e Avançado. Quem participa da cerimônia usa o uniforme A.']],
+  [1200, 'Noite', 'Investidura, com fogos', 'Classes de Líder, Líder Máster e Avançado. Quem participa da cerimônia usa o uniforme A (gala).']],
   falta: 'O que o clube faz durante o dia.' },
  '09': { sem: 'sáb', nome: 'Sábado', titulo: 'Culto e concursos', mercado: '22h à 0h', itens: [
-  [480, 'Manhã', 'Escola Sabatina e culto', 'Uniforme A e Bíblia. A Escola Sabatina é feita por duplas de clubes.'],
+  [480, 'Manhã', 'Escola Sabatina e culto', 'Uniforme A (gala) e Bíblia. A Escola Sabatina é feita por duplas de clubes.'],
   [780, 'Tarde', 'Atividade especial', 'Prevista no Manual de Orientações.'],
   [810, '13h30', 'Concursos de oratória e música', 'Palcos 2 e 3, na área central. A UCB é a primeira no Palco 2.']],
   falta: 'O horário do culto, a outra dupla da Escola Sabatina e qual é a atividade especial.' },
  '10': { sem: 'dom', nome: 'Domingo', titulo: 'Encerramento e saída', mercado: '9h às 14h', itens: [
   [360, 'Manhã', 'Desmontar e limpar a área', 'A área é vistoriada antes de o ônibus ser liberado.'],
   [480, 'A partir das 8h', 'Entrada dos veículos', 'Portão G e Rodoviária 8, os mesmos da chegada. Embarque em até 30 minutos.'],
-  [600, 'No programa', 'Encerramento e troféus, com fogos', 'Uniforme C.']],
+  [600, 'No programa', 'Encerramento e troféus, com fogos', 'Uniforme C (da Associação).']],
   falta: 'O horário do encerramento.' }
 };
 
@@ -84,7 +84,8 @@ V.roteiro = function (dia) {
       campo('rtit', 'O que é', 60, 'placeholder="Reunião da diretoria"') +
       campo('rdet', 'Quem cuida ou onde (opcional)', 80) +
       '<button class="botao" data-rot="' + dia + '">' + (editandoRot ? 'Salvar alteração' : 'Adicionar') + '</button>' + (editandoRot ? '<button class="botao leve" data-cancelar-rot>Cancelar</button>' : '') + '<p id="rerro" class="erro" role="alert"></p></div></details>' : '') +
-    h2('Todos os dias') + marcas(['Bíblia em todos os programas', 'Capa de chuva sempre junto', 'Desbravador nunca anda sozinho', 'Pulseira no braço', 'Uniforme B nos momentos sem indicação de A ou C', 'Ninguém sai do estádio durante a programação'], 'check-circle-fill');
+    caixa(lin('t-shirt', 'O que é cada uniforme', 'A (gala), B (do Clube) e C (da Associação)', '', '#regras/uniformes')) +
+    h2('Todos os dias') + marcas(['Bíblia em todos os programas', 'Capa de chuva sempre junto', 'Desbravador nunca anda sozinho', 'Pulseira no braço', 'Uniforme B (do Clube) nos momentos sem indicação de A (gala) ou C (da Associação)', 'Ninguém sai do estádio durante a programação'], 'check-circle-fill');
   return topo('Roteiro do clube', 'Falcão Azul, 4 a 10 de janeiro', ['#inicio', 'Início']) + pag(h);
 };
 
