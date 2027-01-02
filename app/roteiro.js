@@ -20,10 +20,10 @@ var ROTEIRO = {
  '08': { sem: 'sex', nome: 'Sexta', titulo: 'Investidura', mercado: '8h às 18h (fecha mais cedo)', itens: [
   [1200, 'Noite', 'Investidura, com fogos', 'Classes de Líder, Líder Máster e Avançado. Quem participa da cerimônia usa o uniforme A (gala).']],
   falta: 'O que o clube faz durante o dia.' },
- '09': { sem: 'sáb', nome: 'Sábado', titulo: 'Culto e concursos', mercado: '22h à 0h', itens: [
+ '09': { sem: 'sáb', nome: 'Sábado', titulo: 'Culto', mercado: '22h à 0h', itens: [
   [480, 'Manhã', 'Escola Sabatina e culto', 'Uniforme A (gala) e Bíblia. A Escola Sabatina é feita por duplas de clubes.'],
   [780, 'Tarde', 'Atividade especial', 'Prevista no Manual de Orientações.'],
-  [810, '13h30', 'Concursos de oratória e música', 'Palcos 2 e 3, na área central. A UCB é a primeira no Palco 2.']],
+  [810, '13h30', 'Concursos de oratória e música (assistir)', 'O Falcão Azul não participa. Palcos 2 e 3, na área central; a UCB é a primeira no Palco 2.']],
   falta: 'O horário do culto, a outra dupla da Escola Sabatina e qual é a atividade especial.' },
  '10': { sem: 'dom', nome: 'Domingo', titulo: 'Encerramento e saída', mercado: '9h às 14h', itens: [
   [360, 'Manhã', 'Desmontar e limpar a área', 'A área é vistoriada antes de o ônibus ser liberado.'],
@@ -33,6 +33,29 @@ var ROTEIRO = {
 };
 
 var rascunho = {}, abertoNovo = false, editandoRot = null;
+
+/* Atividade principal de cada dia (a que aparece no Início). O diretor e a secretária escolhem.
+   chave na base: r:p|dia|id, onde id é #ordem (item oficial) ou o id da anotação do clube. */
+var PADRAO = { '04': '#480', '05': '#0', '06': '#480', '07': '#480', '08': '#1200', '09': '#480', '10': '#600' };
+function escolhida(dia) {
+  var r = doRoteiro(), id = '';
+  Object.keys(r).forEach(function (k) { if (r[k] && k.indexOf('r:p|' + dia + '|') === 0) id = k.split('|')[2]; });
+  return id;
+}
+/* null quando não há escolha (ou a anotação escolhida foi apagada): vale o padrão */
+function principal(dia) {
+  var id = escolhida(dia), achou = null;
+  ROTEIRO[dia].itens.forEach(function (i) { if ('#' + i[0] === id) achou = { id: id, titulo: i[2], quando: i[1], detalhe: i[3] }; });
+  anotacoes(dia).forEach(function (a) { if (a.k.split('|')[2] === id) achou = { id: id, titulo: limpo(a.titulo), quando: a.hora, detalhe: limpo(a.detalhe) }; });
+  return achou;
+}
+function tornarPrincipal(dia, id) {
+  var r = doRoteiro(), nova = 'r:p|' + dia + '|' + id;
+  Object.keys(r).forEach(function (k) { if (r[k] && k !== nova && k.indexOf('r:p|' + dia + '|') === 0) { r[k] = false; mudou({ t: 'i', k: k, v: false }); } });
+  r[nova] = true; gravarRoteiro(r); mudou({ t: 'i', k: nova, v: true });
+  mostrarDeNovo();
+  recado('Pronto. O Início vai mostrar essa atividade.');
+}
 
 function doRoteiro() { try { return JSON.parse(get('roteiro', '{}')) || {}; } catch (e) { return {}; } }
 function gravarRoteiro(r) { set('roteiro', JSON.stringify(r)); }
@@ -64,12 +87,17 @@ V.roteiro = function (dia) {
   var chips = '<div class="dias">' + Object.keys(ROTEIRO).sort().map(function (n) {
     return '<a href="#roteiro/' + n + '" data-troca' + (n === dia ? ' class="on" aria-current="page"' : '') + (anotacoes(n).length ? ' data-tem' : '') + '><small>' + ROTEIRO[n].sem + '</small>' + n + '</a>';
   }).join('') + '</div>';
+  var p = principal(dia), atual = p ? p.id : PADRAO[dia];
+  var marca = function (id) {
+    return id === atual ? '<span class="selo principal">' + icon('check-circle-fill') + 'Principal do dia</span>'
+      : ehEditor() ? '<button class="tornar" data-principal="' + dia + '|' + limpo(id) + '">Tornar principal</button>' : '';
+  };
   var linhas = d.itens.map(function (i) {
-    return { ordem: i[0], h: '<li><time>' + i[1] + '</time><div><b>' + i[2] + '</b><em>' + i[3] + '</em>' + (i[4] ? '<a href="' + i[4][0] + '">' + i[4][1] + '</a>' : '') + '</div></li>' };
+    return { ordem: i[0], h: '<li><time>' + i[1] + '</time><div><b>' + i[2] + '</b><em>' + i[3] + '</em>' + marca('#' + i[0]) + (i[4] ? '<a href="' + i[4][0] + '">' + i[4][1] + '</a>' : '') + '</div></li>' };
   }).concat(anotacoes(dia).map(function (a) {
     var m = a.hora.split(':');
     return { ordem: a.hora ? m[0] * 60 + +m[1] : 9999, h: '<li class="nosso"><time>' + (a.hora || 'Sem hora') + '</time><div><b>' + limpo(a.titulo) + '</b>' +
-      (a.detalhe ? '<em>' + limpo(a.detalhe) + '</em>' : '') + '<span class="selo">Do clube</span>' +
+      (a.detalhe ? '<em>' + limpo(a.detalhe) + '</em>' : '') + '<span class="selo">Do clube</span>' + marca(a.k.split('|')[2]) +
       (ehEditor() ? '<button class="tirar" data-tirar="' + limpo(a.k) + '">Apagar</button><button class="tirar azul" data-editar="' + limpo(a.k) + '">Editar</button>' : '') + '</div></li>' };
   })).sort(function (x, y) { return x.ordem - y.ordem; });
   var campo = function (id, rotulo, max, extra) {
@@ -77,6 +105,7 @@ V.roteiro = function (dia) {
   };
   var h = chips + h2(d.nome + ', ' + dia + '/01: ' + d.titulo) +
     caixa('<ul class="tempo roteiro">' + linhas.map(function (l) { return l.h; }).join('') + '</ul>') +
+    (ehEditor() ? '<p class="nota">“Tornar principal” escolhe o que aparece no Início neste dia, para todos.</p>' : '') +
     (d.falta ? aviso('warning', 'Ainda não sabemos', d.falta + ' Conferir no informativo do Kit Campori e anotar aqui.') : '') +
     (d.mercado ? '<p class="nota">Mercado, EXPO e alimentação: ' + d.mercado + '.' + (dia > '05' && dia < '10' ? ' DesbravaBus funcionando.' : '') + ' Perecíveis para a cozinha: 8h às 9h e 16h às 17h.</p>' : '') +
     (ehEditor() ? '<details id="novoitem"' + (abertoNovo ? ' open' : '') + '><summary><div><b>' + (editandoRot ? 'Editar anotação' : 'Adicionar ao roteiro') + '</b><small>' + 'Todos vão ver' + '</small></div>' + seta + '</summary><div class="dentro">' +
@@ -109,6 +138,8 @@ function adicionar(dia) {
 document.addEventListener('input', function (e) { if (/^r(hora|tit|det)$/.test(e.target.id)) rascunho[e.target.id] = e.target.value; });
 document.addEventListener('toggle', function (e) { if (e.target.id === 'novoitem') abertoNovo = e.target.open; }, true);
 document.addEventListener('click', function (e) {
+  var pr = e.target.closest && e.target.closest('[data-principal]');
+  if (pr) { var v = pr.getAttribute('data-principal').split('|'); return tornarPrincipal(v[0], v[1]); }
   var t = e.target.closest && e.target.closest('[data-rot],[data-tirar],[data-editar],[data-cancelar-rot]');
   if (!t) return;
   if (t.hasAttribute('data-rot')) return adicionar(t.getAttribute('data-rot'));

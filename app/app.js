@@ -26,7 +26,7 @@ var DATAS=[['2027-01-04','04/01','segunda','Último dia para trocar nomes no SGC
  ['2027-01-06','06/01','quarta','Todas as provas (UCB)',''],
  ['2027-01-07','07/01','quinta','Projeto social, de manhã','Só a diretoria'],
  ['2027-01-08','08/01','sexta','Investidura','À noite'],
- ['2027-01-09','09/01','sábado','Concursos de oratória e música','A partir das 13h30. A UCB é a 1ª no Palco 2.'],
+ ['2027-01-09','09/01','sábado','Escola Sabatina e culto','Uniforme A (gala) e Bíblia'],
  ['2027-01-10','10/01','domingo','Encerramento, troféus e saída','Veículos entram a partir das 8h']];
 function hoje(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function contagem(){
@@ -40,7 +40,9 @@ function contagem(){
 V.inicio=function(){
  var h=hoje(),prox=false;
  var capa='<header class="capa"><div class="clube"><img src="logo_clube.jpg" alt="Logo do clube Falcão Azul"><div><b>Falcão Azul</b><span>Edição Alpha, Barretos 2027</span></div></div><img class="logo" src="logo_campori.webp" alt="VI Campori Sul-Americano: Sempre Desbravador">'+contagem()+'<a class="meuqr" href="#qr">'+icon('qr-code')+'Mostrar meu QR code</a><button class="qrclube" data-qr="clube">'+icon('qr-code')+'Mostrar QR do clube</button></header>';
- var tempo=DATAS.map(function(d){var cl=d[0]<h?'foi':(!prox&&(prox=true)?'prox':'');return '<li class="'+cl+'"><time datetime="'+d[0]+'">'+d[1]+'<small>'+d[2]+'</small></time><a href="#roteiro/'+d[0].slice(-2)+'"><div>'+d[3]+(d[4]?'<em>'+d[4]+'</em>':'')+'</div>'+seta+'</a></li>'}).join('');
+ var tempo=DATAS.map(function(d){var cl=d[0]<h?'foi':(!prox&&(prox=true)?'prox':'');var p=principal(d[0].slice(-2)),tit=d[3],sub=d[4];
+  if(p&&p.id!==PADRAO[d[0].slice(-2)]){tit=p.titulo;sub=[p.quando,p.detalhe.length<70?p.detalhe:''].filter(Boolean).join('. ')}
+  return '<li class="'+cl+'"><time datetime="'+d[0]+'">'+d[1]+'<small>'+d[2]+'</small></time><a href="#roteiro/'+d[0].slice(-2)+'"><div>'+tit+(sub?'<em>'+sub+'</em>':'')+'</div>'+seta+'</a></li>'}).join('');
  var at=function(i,n,t,href){return '<a class="atalho" href="#'+href+'">'+icon(i+'-duotone')+'<b>'+n+'</b><span>'+t+'</span></a>'};
  return capa+pag('<div id="webslot"></div>'+
  '<a class="portao" href="#entrada"><span class="letra">G</span><div><b>Entrar pelo Portão&nbsp;G</b><small>Ônibus passa antes na triagem Norte. Ver o caminho</small></div>'+seta+'</a>'+

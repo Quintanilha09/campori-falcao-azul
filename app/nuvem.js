@@ -79,8 +79,8 @@ function redesenhar(tudo) {
   var h = location.hash, tab = (h.slice(1) || 'inicio').split('/')[0];
   var a = document.activeElement;
   if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== 'checkbox') return;
-  if ($('cart') || (tab === 'qr' && h !== '#qr' && h !== '#qr/login')) return;
-  if (h === '#qr/login' || (tudo && (tab === 'lista' || tab === 'qr' || tab === 'roteiro'))) { var y = window.scrollY; show(); window.scrollTo(0, y); }
+  if ($('ver') || $('cart') || (tab === 'qr' && h !== '#qr' && h !== '#qr/login')) return;
+  if (h === '#qr/login' || (tudo && (tab === 'lista' || tab === 'qr' || tab === 'roteiro' || tab === 'inicio'))) { var y = window.scrollY; show(); window.scrollTo(0, y); }
   else { var s = $('estado'); if (s) s.textContent = textoEstado(); }
 }
 
