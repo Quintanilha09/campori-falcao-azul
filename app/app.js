@@ -239,6 +239,25 @@ function baixar(id){
  recado('Preparando o PDF…');
  fetch('pdf/'+id+'.pdf').then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){PRONTO[id]=new File([b],PDF[id]+'.pdf',{type:'application/pdf'});var r=$('recado');if(r)r.remove();entregar(id)}).catch(function(){recado('Não deu para baixar agora. Abra o app com internet e tente de novo.')})}
 
+/* compartilhar o mapa: no Android pelo app 1.9, no iPhone pela própria página */
+function compartilhar(src){
+ var c=COMP[src];if(!c)return;
+ var arq=c.tipo=='pdf'?'pdf/mapa-'+c.id+'.pdf':src,nome=c.nome+'.'+c.tipo;
+ if(NO_APK){
+  if(APK>=7)location.href='app://compartilhar?f='+arq+'&n='+encodeURIComponent(nome);
+  else if(APK_NOVO){recado('Vou salvar em PDF. Para mandar direto, instale o app versão 1.9.');location.href='app://baixar?f=pdf/mapa-'+c.id+'.pdf&n='+encodeURIComponent(c.nome+'.pdf')}
+  else recado('Para compartilhar, instale a versão nova do app.');
+  return}
+ var manda=function(){
+  var f=PRONTO[arq];
+  var salvar=function(){var u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=nome;document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)};
+  if(navigator.canShare&&navigator.canShare({files:[f]}))
+   navigator.share({files:[f]}).catch(function(e){if(e.name=='NotAllowedError')recado('Pronto. Toque em compartilhar mais uma vez.');else if(e.name!='AbortError')salvar()});
+  else salvar()};
+ if(PRONTO[arq])return manda();
+ recado('Preparando o mapa…');
+ fetch(arq).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){PRONTO[arq]=new File([b],nome,{type:c.tipo=='pdf'?'application/pdf':'image/jpeg'});var r=$('recado');if(r)r.remove();manda()}).catch(function(){recado('Não deu para abrir o arquivo. Abra o app com internet e tente de novo.')})}
+
 function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function busca(q){
@@ -264,8 +283,9 @@ function show(){
  window.scrollTo(0,guardaY||0);guardaY=null;
  if(tab=='d'&&p[2]){var go=function(){var el=$('p'+p[2]);if(el)el.scrollIntoView()};setTimeout(go,100);setTimeout(go,600)}}
 document.addEventListener('click',function(e){
- var t=e.target.closest&&e.target.closest('[data-z],[data-zm],[data-fechar],[data-troca],[data-baixar]');if(!t)return;
- if(t.hasAttribute('data-baixar'))baixar(t.getAttribute('data-baixar'));
+ var t=e.target.closest&&e.target.closest('[data-z],[data-zm],[data-fechar],[data-troca],[data-baixar],[data-share]');if(!t)return;
+ if(t.hasAttribute('data-share'))compartilhar(t.getAttribute('data-share'));
+ else if(t.hasAttribute('data-baixar'))baixar(t.getAttribute('data-baixar'));
  else if(t.hasAttribute('data-z'))abrir(t.getAttribute('data-z'),t.getAttribute('data-t'));
  else if(t.hasAttribute('data-zm')){suave();zoomEm(t.getAttribute('data-zm')=='1'?1.6:1/1.6,Z.area.clientWidth/2,Z.area.clientHeight/2)}
  else if(t.hasAttribute('data-fechar'))history.back();

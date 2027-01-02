@@ -25,13 +25,32 @@ function lojas(q) {
   QUIOSQUES.forEach(function (l) { if (norm(l[0]).indexOf(q) >= 0) o += lin('cooking-pot', l[0], 'Quiosque ' + l[1] + ', estande ' + l[2], '', '', 'o'); });
   return o ? caixa(o) : aviso('magnifying-glass', 'Nada encontrado', 'Tente parte do nome, como açaí ou seven.');
 }
+/* O mesmo mapa em partes, para ver e mandar separado. */
+var PARTES = [
+  ['parque', 'Mapa do parque', 'Uniões, banheiros e o caminho até o Portão G'],
+  ['acampamento', 'Nosso acampamento', 'Nosso lote, 7 × 17,5 m'],
+  ['cozinha', 'Nossa cozinha', 'Nosso lote, 6 × 10 m'],
+  ['central', 'Área central', 'EXPO, quiosques e serviços']
+];
+/* o que cada imagem manda ao compartilhar: partes vão como imagem, o completo como PDF */
+var COMP = { 'mapas/falcao.jpg': { id: 'completo', nome: 'Mapa completo - Falcao Azul', tipo: 'pdf' } };
+PARTES.forEach(function (p) { COMP['mapas/partes/' + p[0] + '.jpg'] = { id: p[0], nome: p[1] + ' - Falcao Azul', tipo: 'jpg' }; });
+function partes() {
+  return caixa(PARTES.map(function (p) {
+    var src = 'mapas/partes/' + p[0] + '.jpg';
+    return '<div class="parte"><button class="lin mapa" data-z="' + src + '" data-t="' + p[1] + '"><img src="mapas/partes/m_' + p[0] + '.jpg" alt=""><div><b>' + p[1] + '</b><small>' + p[2] + '</small></div></button>' +
+      '<button class="env" data-share="' + src + '" aria-label="Compartilhar ' + p[1] + '">' + icon('share-network') + '</button></div>';
+  }).join(''));
+}
 /* Mapa desenhado para o clube: em destaque no Início e em Mapas. */
 function nossoMapa() {
   return '<button class="foto" data-z="mapas/falcao.jpg" data-t="Mapa do Falcão Azul"><img src="mapas/falcao_capa.jpg" alt="Mapa do Campori do clube Falcão Azul: parque, Uniões e caminho até o Portão G"><span>' + icon('magnifying-glass-plus') + 'Abrir o mapa</span></button>';
 }
 function parque() {
   return h2('Nosso mapa') + caixa(nossoMapa()) +
+    '<button class="botao" data-share="mapas/falcao.jpg">' + icon('share-network') + 'Compartilhar o mapa completo</button>' +
     '<p class="nota">Feito para o clube a partir dos mapas oficiais e das plantas da APS. O nosso acampamento e a nossa cozinha estão marcados; no parque, a posição é aproximada.</p>' +
+    h2('Cada parte separada') + '<p class="nota">Toque para abrir. O ícone ao lado manda pelo WhatsApp ou outro aplicativo.</p>' + partes() +
     h2('Para a UCB, nossa União') +
     '<a class="portao" href="#entrada"><span class="letra">G</span><div><b>Entrar pelo Portão&nbsp;G</b><small>Triagem Norte antes, Rodoviária 8 depois. Ver o caminho</small></div>' + seta + '</a>' +
     caixa(lin('first-aid', 'Posto médico 2', 'Dentro da área da UCB, das 7h às 23h', '', '', 'r') +

@@ -4,7 +4,7 @@ function abrir(src, titulo) {
   fechar();
   var v = document.createElement('div');
   v.id = 'ver'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', titulo || 'Imagem ampliada');
-  v.innerHTML = '<header><b>' + (titulo || '') + '</b><button data-zm="-1" aria-label="Diminuir">' + icon('magnifying-glass-minus') + '</button><button data-zm="1" aria-label="Aumentar">' + icon('magnifying-glass-plus') + '</button><button data-fechar aria-label="Fechar">' + icon('x') + '</button></header><div class="rola"><div class="tela"><img alt="" draggable="false"></div></div>';
+  v.innerHTML = '<header><b>' + (titulo || '') + '</b>' + (COMP[src] ? '<button data-share="' + src + '" aria-label="Compartilhar">' + icon('share-network') + '</button>' : '') + '<button data-zm="-1" aria-label="Diminuir">' + icon('magnifying-glass-minus') + '</button><button data-zm="1" aria-label="Aumentar">' + icon('magnifying-glass-plus') + '</button><button data-fechar aria-label="Fechar">' + icon('x') + '</button></header><div class="rola"><div class="tela"><img alt="" draggable="false"></div></div>';
   document.body.appendChild(v);
   document.body.style.overflow = 'hidden';
   var area = v.querySelector('.rola'), img = v.querySelector('img');

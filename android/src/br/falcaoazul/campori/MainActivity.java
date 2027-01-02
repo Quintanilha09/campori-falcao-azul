@@ -2,6 +2,7 @@ package br.falcaoazul.campori;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.os.Build;
@@ -18,6 +19,7 @@ import android.widget.Toast;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -50,7 +52,7 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(true);
         s.setDisplayZoomControls(false);
         // Avisa a página de que este APK sabe salvar PDF
-        s.setUserAgentString(s.getUserAgentString() + " CamporiApp/6");
+        s.setUserAgentString(s.getUserAgentString() + " CamporiApp/7");
         if (state != null) pendente = state.getString("pendente");
         web.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -83,6 +85,11 @@ public class MainActivity extends Activity {
                 if (url.startsWith("app://baixar")) {
                     Uri u = Uri.parse(url);
                     baixar(u.getQueryParameter("f"), u.getQueryParameter("n"));
+                    return true;
+                }
+                if (url.startsWith("app://compartilhar")) {
+                    Uri u = Uri.parse(url);
+                    compartilhar(u.getQueryParameter("f"), u.getQueryParameter("n"));
                     return true;
                 }
                 return !url.startsWith("file:");
@@ -191,6 +198,52 @@ public class MainActivity extends Activity {
                             toast(erro ? "Não deu para atualizar. Tente de novo com sinal melhor."
                                        : "Você já está com a versão mais recente.");
                         }
+                    }
+                });
+            }
+        }.start();
+    }
+
+    /** Abre a folha de compartilhar do Android (WhatsApp etc.) com um mapa do app. */
+    private void compartilhar(final String arquivo, final String nome) {
+        if (arquivo == null || nome == null
+                || !arquivo.matches("pdf/[a-z0-9-]+\\.pdf|mapas/partes/[a-z]+\\.jpg")
+                || !nome.matches("[^/\\\\]+\\.(pdf|jpg)")) return;
+        final File dir = content;
+        new Thread() {
+            @Override
+            public void run() {
+                boolean ok = false;
+                try {
+                    File pasta = Compartilhar.pasta(MainActivity.this);
+                    pasta.mkdirs();
+                    byte[] dados = Updater.read(MainActivity.this.open(dir, arquivo));
+                    OutputStream out = new FileOutputStream(new File(pasta, nome));
+                    try {
+                        out.write(dados);
+                        ok = true;
+                    } finally {
+                        out.close();
+                    }
+                } catch (Exception e) { /* avisado abaixo */ }
+                final boolean pronto = ok;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (isDestroyed()) return;
+                        if (!pronto) {
+                            toast("Não deu para compartilhar. Confira o espaço do celular.");
+                            return;
+                        }
+                        Uri u = Compartilhar.uri(nome);
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType(Compartilhar.tipo(nome));
+                        i.putExtra(Intent.EXTRA_STREAM, u);
+                        i.setClipData(ClipData.newRawUri(nome, u));
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        Intent escolher = Intent.createChooser(i, "Compartilhar mapa");
+                        escolher.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(escolher);
                     }
                 });
             }
