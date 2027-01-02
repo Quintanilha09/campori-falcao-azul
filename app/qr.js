@@ -95,8 +95,7 @@ function telaLista() {
     if (a.length) h += '<div id="pessoas" style="margin-top:12px">' + caixa(a.map(linhaPessoa).join('') + '<p id="nada" class="nota" style="padding:12px" hidden>Ninguém encontrado.</p>') + '</div>';
     else h += '<div class="caixa" style="margin-top:14px"><div class="miolo txt"><b>Ninguém cadastrado ainda</b><p>' + (edita ? 'Cada inscrito do clube entra aqui com nome, unidade e o próprio QR code.' : 'O diretor e a secretária é que cadastram os QR codes.') + '</p></div></div>';
   }
-  h += aviso('warning', '', 'Mantenha o app oficial instalado: é ele que vale se a portaria pedir.') +
-    caixa(lin('user-circle', edita ? 'Você entrou como ' + PAPEIS[base().login] : 'Sou diretor ou secretária', edita ? 'Atualizar ou sair' : 'Entrar para adicionar e editar', '', '#qr/login'));
+  h += aviso('warning', '', 'Mantenha o app oficial instalado: é ele que vale se a portaria pedir.');
   return topo('QR Codes', 'Dos desbravadores do clube') + pag(h);
 }
 
@@ -127,7 +126,6 @@ function telaColar() {
 }
 
 V.qr = function (sub) {
-  if (sub === 'login') return telaLogin();
   if (sub === 'colar') return telaColar();
   if (sub === 'nova' || (sub && sub.indexOf('p-') === 0)) return telaFicha(sub);
   if (filtroQR.texto || filtroQR.sem) setTimeout(filtrarPessoas, 0);

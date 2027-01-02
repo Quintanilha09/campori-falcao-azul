@@ -317,3 +317,19 @@ textarea.campo{resize:vertical;min-height:180px;margin-top:4px}
 .roteiro .tornar.apertou{transform:scale(.95);filter:brightness(.9)}
 .roteiro .selo.principal{display:flex;width:max-content;align-items:center;gap:6px;margin-top:8px;background:#FFF1CF;color:#4A3300}
 .roteiro .selo.principal svg{width:1em;height:1em;fill:currentColor}
+
+/* arquivos enviados pelo clube */
+.doc a.esperando img:not([src]){visibility:hidden}
+.foto.esperando{min-height:160px;background:var(--tint)}
+.foto.esperando img:not([src]){visibility:hidden}
+.previa{display:flex;gap:8px;overflow-x:auto;margin-top:10px}
+.previa img{height:130px;width:auto;border-radius:10px;border:1px solid var(--line)}
+button.chip:disabled,.botao.leve:disabled{opacity:.6}
+
+/* tela de entrada */
+body.fora #n{display:none}
+.entrada-capa{text-align:center;padding:40px 20px 8px}
+.entrada-capa img{width:96px;height:96px;object-fit:contain;border-radius:50%}
+.entrada-capa h1{margin:10px 0 2px}
+.entrada-capa p{margin:0;opacity:.75}
+.elo{background:none;border:0;padding:10px 0 0;width:100%;text-decoration:underline;color:inherit;font:inherit;opacity:.75}

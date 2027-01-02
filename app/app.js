@@ -53,6 +53,7 @@ V.inicio=function(){
  h2('Nossas áreas')+'<div class="grade">'+at('tent','7 × 17,5 m','acampamento','areas/acampamento')+at('cooking-pot','6 × 10 m','cozinha','areas/cozinha')+at('arrow-fat-lines-up','3 m','altura máxima do portal','areas/portal')+at('lightning','220 V','só na cozinha','areas/cozinha')+'</div>'+
  h2('Nunca esquecer')+caixa(lin('users-three','Desbravador nunca anda sozinho')+lin('book-open','Bíblia em todos os programas','Há inspeção surpresa')+lin('cloud-rain','Capa de chuva sempre junto')+lin('drop','Beber água, usar boné e protetor solar')+lin('identification-badge','Não perder a pulseira','Outra custa R$ 50')+lin('sign-out','Ninguém sai do estádio durante a programação'))+
  h2('Mais')+caixa(lin('map-trifold','Mapas do parque','Portões, postos médicos, ônibus e lojas','','#areas')+lin('trophy','Ver a pontuação','5.000 pontos mais 550 de bônus','','#pontos','o')+lin('map-pin','Local','Parque do Peão, Rodovia SP 326, km 428, Barretos/SP'))+
+ cartaoConta()+
  caixa('<div class="miolo"><b>Atualizações</b><p>Versão '+VERSAO+'. Com internet, o aplicativo se atualiza sozinho ao abrir.</p>'+NOVIDADE+'<a class="botao" href="app://atualizar">'+icon('arrows-clockwise')+'Procurar atualização agora</a></div>'))};
 
 /* como entrar no parque: a UCB entra pela triagem Norte, Portão G e Rodoviária 8 */
@@ -268,7 +269,7 @@ function busca(q){
  DOCS.forEach(function(d){d.x.forEach(function(x,i){var p=norm(x).indexOf(q);if(p<0||n>=40)return;n++;
   var a=Math.max(0,p-50);o+=lin('',d.t+', página '+(i+1),'…'+esc(x.substr(a,p-a))+'<mark>'+esc(x.substr(p,q.length))+'</mark>'+esc(x.substr(p+q.length,70))+'…','','#d/'+d.id+'/'+i)})});
  return o?caixa(o):aviso('magnifying-glass','Nada encontrado','Tente outra palavra, como forno ou barraca.')}
-V.docs=function(){return topo('Documentos','Os arquivos oficiais, com busca')+pag(avisoAntigo()+'<div class="busca">'+icon('magnifying-glass')+'<input type="search" id="q" aria-label="Buscar nos documentos" placeholder="Buscar (ex.: forno)" value="'+esc(get('q','')).replace(/"/g,'&quot;')+'"></div><div id="r">'+busca(get('q',''))+'</div>'+h2('Todos os documentos')+'<div class="docs">'+DOCS.map(function(d){return '<div class="doc"><a href="#d/'+d.id+'"><img src="'+d.p[0]+'" alt="" loading="lazy"><div><b>'+d.t+'</b><small>'+d.p.length+(d.p.length>1?' páginas':' página')+'</small></div></a>'+botao(d.id)+'</div>'}).join('')+'</div>')};
+V.docs=function(){return topo('Documentos','Os arquivos oficiais, com busca')+pag(avisoAntigo()+'<div class="busca">'+icon('magnifying-glass')+'<input type="search" id="q" aria-label="Buscar nos documentos" placeholder="Buscar (ex.: forno)" value="'+esc(get('q','')).replace(/"/g,'&quot;')+'"></div><div id="r">'+busca(get('q',''))+'</div>'+cartoesDoClube('doc')+h2('Documentos oficiais')+'<div class="docs">'+DOCS.map(function(d){return '<div class="doc"><a href="#d/'+d.id+'"><img src="'+d.p[0]+'" alt="" loading="lazy"><div><b>'+d.t+'</b><small>'+d.p.length+(d.p.length>1?' páginas':' página')+'</small></div></a>'+botao(d.id)+'</div>'}).join('')+'</div>')};
 V.d=function(id){var d=DOCS.filter(function(d){return d.id==id})[0];if(!d)return V.docs();
  return topo(d.t,'Toque numa página para ampliar',['#docs','Documentos'])+pag(botao(d.id)+'<div style="height:14px"></div>'+d.p.map(function(s,i){return '<div class="folha" id="p'+i+'">'+caixa(foto(s,'Página '+(i+1)))+'<p class="nota">Página '+(i+1)+' de '+d.p.length+'</p></div>'}).join(''))};
 
@@ -277,11 +278,13 @@ var MENU=[['inicio','tent','Início'],['areas','map-trifold','Mapas'],['regras',
 var guardaY=null;
 function show(){
  fechar();
+ var fora=precisaEntrar();document.body.classList.toggle('fora',fora);
+ if(fora){$('m').innerHTML=telaEntrada();$('n').innerHTML='';window.scrollTo(0,0);return}
  var p=(location.hash.slice(1)||'inicio').split('/'),tab=p[0];
  if(!V[tab])tab='inicio';
  $('m').innerHTML=V[tab](p[1]);
  var w=window.WEBBOX;if(w&&$('webslot'))$('webslot').appendChild(w);
- var ativo=tab=='pontos'||tab=='novo'||tab=='roteiro'||tab=='entrada'?'inicio':tab=='d'?'docs':tab;
+ var ativo=tab=='pontos'||tab=='novo'||tab=='roteiro'||tab=='entrada'||tab=='conta'?'inicio':tab=='d'||tab=='arq'||tab=='novoarq'?'docs':tab;
  $('n').innerHTML=MENU.map(function(m){var on=m[0]==ativo;return '<a href="#'+m[0]+'"'+(on?' class="on" aria-current="page"':'')+'><i>'+icon(m[1]+(on?'-fill':''))+'</i>'+m[2]+'</a>'}).join('');
  window.scrollTo(0,guardaY||0);guardaY=null;
  if(tab=='d'&&p[2]){var go=function(){var el=$('p'+p[2]);if(el)el.scrollIntoView()};setTimeout(go,100);setTimeout(go,600)}}

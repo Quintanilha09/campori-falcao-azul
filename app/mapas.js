@@ -61,6 +61,7 @@ function parque() {
     '<button class="botao" data-share="mapas/falcao.jpg">' + icon('share-network') + 'Compartilhar o mapa completo</button>' +
     '<p class="nota">Feito para o clube a partir dos mapas oficiais e das plantas da APS. O nosso acampamento e a nossa cozinha estão marcados; no parque, a posição é aproximada.</p>' +
     h2('Cada parte separada') + '<p class="nota">Toque para abrir. O ícone ao lado manda pelo WhatsApp ou outro aplicativo.</p>' + partes() +
+    cartoesDoClube('mapa') +
     h2('Para a UCB, nossa União') +
     '<a class="portao" href="#entrada"><span class="letra">G</span><div><b>Entrar pelo Portão&nbsp;G</b><small>Triagem Norte antes, Rodoviária 8 depois. Ver o caminho</small></div>' + seta + '</a>' +
     caixa(lin('first-aid', 'Posto médico 2', 'Dentro da área da UCB, das 7h às 23h', '', '', 'r') +

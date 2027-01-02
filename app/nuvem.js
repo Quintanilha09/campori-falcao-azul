@@ -38,9 +38,9 @@ function doCelular() {
   return ops;
 }
 
-function pedir(funcao, corpo) {
+function pedir(funcao, corpo, ms) {
   var corta = window.AbortController ? new AbortController() : null;
-  var t = setTimeout(function () { if (corta) corta.abort(); }, 20000);
+  var t = setTimeout(function () { if (corta) corta.abort(); }, ms || 20000);
   return fetch(NUVEM_URL + funcao, {
     method: 'POST', cache: 'no-store', signal: corta && corta.signal,
     headers: { apikey: NUVEM_CHAVE, 'Content-Type': 'application/json' },
@@ -55,7 +55,7 @@ function pedir(funcao, corpo) {
 
 /* O que vem da nuvem vale; o que ainda não foi enviado continua por cima. */
 function aplicar(d) {
-  var b = base(), antes = JSON.stringify([lerCartoes(), doRoteiro()]);
+  var b = base(), antes = JSON.stringify([lerCartoes(), doRoteiro(), lerArquivos()]);
   // antes da primeira leitura, separa o que só existia aqui (vai para a nuvem se esta pessoa entrar para editar)
   if (!b.v2) { if (!b.senha) b.antigas = doCelular(); b.v2 = true; }
   var cartoes = {}, rot = {};
@@ -70,17 +70,19 @@ function aplicar(d) {
   var lista = Object.keys(cartoes).map(function (q) { return cartoes[q]; }).sort(function (x, y) { return x.nome.localeCompare(y.nome, 'pt-BR'); });
   set('carteirinhas', JSON.stringify(lista));
   gravarRoteiro(rot);
+  if (d.arquivos) set('arquivos', JSON.stringify(d.arquivos));
   b.ok = Date.now();
   gravarBase(b);
-  return antes !== JSON.stringify([lista, rot]);
+  setTimeout(baixarArquivos, 0);
+  return antes !== JSON.stringify([lista, rot, lerArquivos()]);
 }
 
 function redesenhar(tudo) {
   var h = location.hash, tab = (h.slice(1) || 'inicio').split('/')[0];
   var a = document.activeElement;
   if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== 'checkbox') return;
-  if ($('ver') || $('cart') || (tab === 'qr' && h !== '#qr' && h !== '#qr/login')) return;
-  if (h === '#qr/login' || (tudo && (tab === 'lista' || tab === 'qr' || tab === 'roteiro' || tab === 'inicio'))) { var y = window.scrollY; show(); window.scrollTo(0, y); }
+  if (precisaEntrar() || $('ver') || $('cart') || (tab === 'qr' && h !== '#qr')) return;
+  if (tab === 'conta' || (tudo && (tab === 'lista' || tab === 'qr' || tab === 'roteiro' || tab === 'inicio' || tab === 'docs' || tab === 'areas' || tab === 'arq'))) { var y = window.scrollY; show(); window.scrollTo(0, y); }
   else { var s = $('estado'); if (s) s.textContent = textoEstado(); }
 }
 
@@ -137,27 +139,51 @@ function cartaoCodigo() {
     '<button class="botao" data-base="codigo">Ver os QR Codes</button><p id="berro" class="erro" role="alert"></p></div></div>';
 }
 
-/* Entrada do diretor e da secretária. */
-function telaLogin() {
+/* Entrada do app: aparece só na primeira vez (ou depois de sair). Quem é do clube só vê; o diretor e a secretária entram com senha, que fica salva. */
+function precisaEntrar() { var b = base(); return !b.senha && !b.entrou; }
+
+function formSenha() {
+  return '<div class="chips">' +
+    Object.keys(PAPEIS).map(function (p) { return '<button class="chip' + (p === papel ? ' on' : '') + '" data-base="papel" data-p="' + p + '">' + PAPEIS[p] + '</button>'; }).join('') +
+    '</div><input class="campo" id="lsenha" type="password" maxlength="40" placeholder="Senha" aria-label="Senha" autocomplete="off" autocapitalize="none" spellcheck="false">' +
+    '<button class="botao" data-base="entrar">Entrar</button><p id="berro" class="erro" role="alert"></p>';
+}
+
+function telaEntrada() {
+  var semCodigo = !base().codigo && !NO_APK;
+  var h = '<header class="entrada-capa"><img src="logo_clube.jpg" alt=""><h1>Falcão Azul</h1><p>Campori Alpha, Barretos 2027</p></header>';
+  h += '<div class="caixa"><div class="miolo txt"><b>Sou do clube</b><p>Para ver tudo: QR codes, mapas, roteiro e documentos.</p>' +
+    (semCodigo ? '<input class="campo" id="ccod" maxlength="40" placeholder="Código do clube" aria-label="Código do clube" autocomplete="off" autocapitalize="none" spellcheck="false">' : '') +
+    '<button class="botao" data-base="' + (semCodigo ? 'codigo' : 'clube') + '">Entrar</button>' +
+    (semCodigo ? '<p id="cerro" class="erro" role="alert"></p><button class="elo" data-base="clube">Não tenho o código agora</button>' : '') + '</div></div>';
+  h += '<div class="caixa"><div class="miolo txt"><b>Diretor ou secretária</b><p>Para adicionar, editar e apagar. A senha fica salva neste celular.</p>' + formSenha() + '</div></div>';
+  return pag(h);
+}
+
+V.conta = function () {
   var b = base(), h = '<div style="height:14px"></div>';
-  if (!b.senha) {
-    h += '<div class="caixa"><div class="miolo txt"><p>Só o diretor e a secretária adicionam, editam e apagam.</p><div class="chips">' +
-      Object.keys(PAPEIS).map(function (p) { return '<button class="chip' + (p === papel ? ' on' : '') + '" data-base="papel" data-p="' + p + '">' + PAPEIS[p] + '</button>'; }).join('') +
-      '</div><input class="campo" id="lsenha" type="password" maxlength="40" placeholder="Senha" aria-label="Senha" autocomplete="off" autocapitalize="none" spellcheck="false">' +
-      '<button class="botao" data-base="entrar">Entrar</button><p id="berro" class="erro" role="alert"></p></div></div>' +
-      aviso('warning', '', 'Precisa de internet para entrar. Depois dá para editar sem sinal, e as mudanças sobem quando a internet voltar.');
-  } else {
-    h += caixa('<div class="miolo txt"><p>Você entrou como <b>' + PAPEIS[b.login] + '</b>.</p><p id="estado">' + textoEstado() + '</p>' +
+  if (!b.senha) h += '<div class="caixa"><div class="miolo txt"><p>Só o diretor e a secretária adicionam, editam e apagam.</p>' + formSenha() + '</div></div>' +
+    aviso('warning', '', 'Precisa de internet para entrar. Depois dá para editar sem sinal, e as mudanças sobem quando a internet voltar.');
+  else h += caixa('<div class="miolo txt"><p>Você entrou como <b>' + PAPEIS[b.login] + '</b>.</p><p id="estado">' + textoEstado() + '</p>' +
       (pedindo ? '<button class="botao girando" disabled>Atualizando…</button>'
         : '<button class="botao" data-base="agora">' + icon('arrows-clockwise') + 'Atualizar agora</button>') +
       '<button class="botao leve perigo" data-base="sair">Sair deste celular</button></div>') +
       aviso('warning', '', 'Antes de sair de um lugar com sinal, confira se não há mudança esperando envio.');
-  }
-  return topo(b.senha ? 'Sua conta' : 'Entrar para editar', '', ['#qr', 'QR Codes']) + pag(h);
+  return topo(b.senha ? 'Sua conta' : 'Entrar para editar', '', ['#inicio', 'Início']) + pag(h);
+};
+
+function cartaoConta() {
+  var b = base();
+  return caixa(lin('user-circle', b.senha ? 'Você entrou como ' + PAPEIS[b.login] : 'Sou diretor ou secretária', b.senha ? 'Atualizar ou sair' : 'Entrar para adicionar e editar', '', '#conta'));
+}
+
+function irParaInicio() {
+  if (document.activeElement) document.activeElement.blur();
+  if (location.hash === '#inicio' || !location.hash) show(); else location.replace('#inicio');
 }
 
 function digitar(botao, campo, vazio, fazer, recusado) {
-  var v = $(campo).value.trim().toLowerCase(), erro = $('berro'), bt = document.querySelector('[data-base="' + botao + '"]'), rotulo = bt.textContent;
+  var v = $(campo).value.trim().toLowerCase(), erro = $(campo === 'ccod' && $('cerro') ? 'cerro' : 'berro'), bt = document.querySelector('[data-base="' + botao + '"]'), rotulo = bt.textContent;
   if (!v) { erro.textContent = vazio; return $(campo).focus(); }
   erro.textContent = ''; bt.disabled = true; bt.textContent = 'Conferindo…'; bt.classList.add('girando');
   fazer(v).catch(function (e) {
@@ -168,10 +194,11 @@ function digitar(botao, campo, vazio, fazer, recusado) {
 function verComCodigo() {
   digitar('codigo', 'ccod', 'Escreva o código do clube.', function (cod) {
     return pedir('ver', { p_codigo: cod }).then(function (d) {
-      var b = base(); b.codigo = cod; gravarBase(b);
+      var b = base(), entrando = precisaEntrar(); b.codigo = cod; b.entrou = true; gravarBase(b);
       aplicar(d); situacao = 'ok';
       if (document.activeElement) document.activeElement.blur();
-      show(); recado('Pronto. A lista fica salva neste celular.');
+      if (entrando) irParaInicio(); else show();
+      recado('Pronto. Tudo fica salvo neste celular.');
     });
   }, 'Código não confere. Peça de novo ao diretor.');
 }
@@ -180,11 +207,10 @@ function entrarParaEditar() {
     var login = papel;
     return pedir('gravar', { p_login: login, p_senha: senha, p_agora: Date.now(), p_ops: [] }).then(function (d) {
       var b = base(), antigas = b.v2 ? b.antigas || [] : doCelular();
-      b.login = login; b.senha = senha; delete b.antigas; gravarBase(b);
+      b.login = login; b.senha = senha; b.entrou = true; delete b.antigas; gravarBase(b);
       aplicar(d); situacao = 'ok';
       b = base(); b.fila = antigas.concat(b.fila); gravarBase(b);
-      if (document.activeElement) document.activeElement.blur();
-      location.replace('#qr'); recado('Pronto. Você já pode adicionar e editar.');
+      irParaInicio(); recado('Pronto. Você já pode adicionar e editar.');
       sincronizar();
     });
   }, 'Senha não confere.');
@@ -196,6 +222,7 @@ document.addEventListener('click', function (e) {
   var q = t.getAttribute('data-base');
   if (q === 'entrar') entrarParaEditar();
   else if (q === 'codigo') verComCodigo();
+  else if (q === 'clube') { var bc = base(); bc.entrou = true; gravarBase(bc); irParaInicio(); }
   else if (q === 'papel') {
     papel = t.getAttribute('data-p');
     [].forEach.call(document.querySelectorAll('[data-base="papel"]'), function (c) { c.classList.toggle('on', c === t); });
@@ -206,14 +233,14 @@ document.addEventListener('click', function (e) {
     var minimo = new Promise(function (ok) { setTimeout(ok, 600); });
     Promise.all([sincronizar(), minimo]).then(function () {
       pedindo = false;
-      if (location.hash === '#qr/login') show();
+      if (location.hash === '#conta') show();
       recado(situacao === 'ok' ? 'Tudo atualizado.' : textoEstado());
     });
   }
   else if (q === 'sair') {
     var b = base(), n = b.fila.length;
     if (!t.dataset.certeza) { t.dataset.certeza = 1; t.textContent = n ? 'Há mudanças não enviadas. Toque de novo para sair' : 'Toque de novo para sair'; return; }
-    delete b.senha; delete b.login; b.fila = []; gravarBase(b); situacao = ''; show(); sincronizar();
+    delete b.senha; delete b.login; delete b.entrou; b.fila = []; gravarBase(b); situacao = ''; irParaInicio(); sincronizar();
   }
 });
 addEventListener('online', sincronizar);

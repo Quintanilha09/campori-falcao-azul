@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.os.Build;
 import android.os.Environment;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.net.Uri;
@@ -23,6 +24,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
 
 public class MainActivity extends Activity {
     private static final String BASE =
@@ -52,7 +54,7 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(true);
         s.setDisplayZoomControls(false);
         // Avisa a página de que este APK sabe salvar PDF
-        s.setUserAgentString(s.getUserAgentString() + " CamporiApp/7");
+        s.setUserAgentString(s.getUserAgentString() + " CamporiApp/8");
         if (state != null) pendente = state.getString("pendente");
         web.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -61,7 +63,10 @@ public class MainActivity extends Activity {
                 escolha = resposta;
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
-                i.setType("image/*");
+                String[] aceita = p.getAcceptTypes();
+                boolean pdf = aceita != null && aceita.length > 0 && "application/pdf".equals(aceita[0]);
+                i.setType(pdf ? "application/pdf" : "image/*");
+                if (p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                 try {
                     startActivityForResult(i, 2);
                 } catch (ActivityNotFoundException e) {
@@ -107,6 +112,7 @@ public class MainActivity extends Activity {
                 }
             }
         });
+        web.addJavascriptInterface(new Ponte(), "Ponte");
         setContentView(web);
         load(state == null ? null : state.getString("aba"));
         check(false);
@@ -204,6 +210,59 @@ public class MainActivity extends Activity {
         }.start();
     }
 
+    /** Para compartilhar o que o clube enviou: a página entrega o arquivo e pede para abrir a escolha do app. */
+    private class Ponte {
+        private boolean valido(String nome) {
+            return nome != null && nome.matches("[^/\\\\]+\\.(pdf|jpg)") && !nome.startsWith(".");
+        }
+
+        @JavascriptInterface
+        public boolean juntar(String nome, String dados) {
+            if (!valido(nome)) return false;
+            try {
+                File pasta = Compartilhar.pasta(MainActivity.this);
+                pasta.mkdirs();
+                OutputStream out = new FileOutputStream(new File(pasta, nome));
+                try {
+                    out.write(android.util.Base64.decode(dados, android.util.Base64.DEFAULT));
+                } finally {
+                    out.close();
+                }
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void compartilhar(final String nomes, final String mime) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    ArrayList<Uri> lista = new ArrayList<>();
+                    ClipData clip = null;
+                    for (String nome : nomes.split("\n")) {
+                        if (!valido(nome)) continue;
+                        Uri u = Compartilhar.uri(nome);
+                        lista.add(u);
+                        if (clip == null) clip = ClipData.newRawUri(nome, u);
+                        else clip.addItem(new ClipData.Item(u));
+                    }
+                    if (lista.isEmpty() || isDestroyed()) return;
+                    Intent i = new Intent(lista.size() > 1 ? Intent.ACTION_SEND_MULTIPLE : Intent.ACTION_SEND);
+                    i.setType("application/pdf".equals(mime) ? mime : "image/jpeg");
+                    if (lista.size() > 1) i.putParcelableArrayListExtra(Intent.EXTRA_STREAM, lista);
+                    else i.putExtra(Intent.EXTRA_STREAM, lista.get(0));
+                    i.setClipData(clip);
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    Intent escolher = Intent.createChooser(i, "Compartilhar");
+                    escolher.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(escolher);
+                }
+            });
+        }
+    }
+
     /** Abre a folha de compartilhar do Android (WhatsApp etc.) com um mapa do app. */
     private void compartilhar(final String arquivo, final String nome) {
         if (arquivo == null || nome == null
@@ -280,8 +339,16 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int codigo, int resultado, Intent dados) {
         if (codigo == 2) {
-            boolean veio = resultado == RESULT_OK && dados != null && dados.getData() != null;
-            if (escolha != null) escolha.onReceiveValue(veio ? new Uri[]{dados.getData()} : null);
+            ArrayList<Uri> escolhidos = new ArrayList<>();
+            if (resultado == RESULT_OK && dados != null) {
+                ClipData varios = dados.getClipData();
+                if (varios != null) {
+                    for (int k = 0; k < varios.getItemCount(); k++) escolhidos.add(varios.getItemAt(k).getUri());
+                } else if (dados.getData() != null) {
+                    escolhidos.add(dados.getData());
+                }
+            }
+            if (escolha != null) escolha.onReceiveValue(escolhidos.isEmpty() ? null : escolhidos.toArray(new Uri[0]));
             escolha = null;
             return;
         }
