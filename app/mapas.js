@@ -33,13 +33,23 @@ var PARTES = [
   ['central', 'Área central', 'EXPO, quiosques e serviços']
 ];
 /* o que cada imagem manda ao compartilhar: partes vão como imagem, o completo como PDF */
-var COMP = { 'mapas/falcao.jpg': { id: 'completo', nome: 'Mapa completo - Falcao Azul', tipo: 'pdf' } };
-PARTES.forEach(function (p) { COMP['mapas/partes/' + p[0] + '.jpg'] = { id: p[0], nome: p[1] + ' - Falcao Azul', tipo: 'jpg' }; });
+var COMP = { 'mapas/falcao.jpg': { arq: 'pdf/mapa-completo.pdf', nome: 'Mapa completo - Falcao Azul', tipo: 'pdf' } };
+PARTES.forEach(function (p) { var a = 'mapas/partes/' + p[0] + '.jpg'; COMP[a] = { arq: a, nome: p[1] + ' - Falcao Azul', tipo: 'jpg' }; });
+COMP['mapas/entrada.jpg'] = { arq: 'mapas/partes/entrada.jpg', nome: 'Caminho ate o Portao G', tipo: 'jpg' };
+MAPAS.forEach(function (m) { if (m[0] !== 'falcao') COMP['mapas/' + m[0] + '.jpg'] = { arq: 'mapas/partes/of' + m[0].replace('_', '') + '.jpg', nome: m[1] + ' - Campori 2027', tipo: 'jpg' }; });
+[['map_camp.jpg', 'pdf/camping.pdf', 'Planta do acampamento APS'], ['map_coz.jpg', 'pdf/cozinha.pdf', 'Planta das cozinhas APS'], ['portal.jpg', 'pdf/portal.pdf', 'Portal Falcao Azul - medidas'], ['portal_med.jpg', 'pdf/portal.pdf', 'Portal Falcao Azul - medidas']].forEach(function (x) { COMP[x[0]] = { arq: x[1], nome: x[2], tipo: 'pdf' }; });
+/* botão de compartilhar ao lado de uma linha da lista */
+function comEnvio(linha, src, nome) {
+  return '<div class="parte">' + linha + '<button class="env" data-share="' + src + '" aria-label="Compartilhar ' + nome + '">' + icon('share-network') + '</button></div>';
+}
+/* o app Android antigo não abre a tela de compartilhar */
+function avisoAntigo() {
+  return location.protocol === 'file:' && APK < 7 ? aviso('warning', 'Instale o app 1.9 para compartilhar', 'O app deste celular é o antigo. Instale o arquivo APK novo por cima, sem desinstalar.') : '';
+}
 function partes() {
   return caixa(PARTES.map(function (p) {
     var src = 'mapas/partes/' + p[0] + '.jpg';
-    return '<div class="parte"><button class="lin mapa" data-z="' + src + '" data-t="' + p[1] + '"><img src="mapas/partes/m_' + p[0] + '.jpg" alt=""><div><b>' + p[1] + '</b><small>' + p[2] + '</small></div></button>' +
-      '<button class="env" data-share="' + src + '" aria-label="Compartilhar ' + p[1] + '">' + icon('share-network') + '</button></div>';
+    return comEnvio('<button class="lin mapa" data-z="' + src + '" data-t="' + p[1] + '"><img src="mapas/partes/m_' + p[0] + '.jpg" alt=""><div><b>' + p[1] + '</b><small>' + p[2] + '</small></div></button>', src, p[1]);
   }).join(''));
 }
 /* Mapa desenhado para o clube: em destaque no Início e em Mapas. */
@@ -47,7 +57,7 @@ function nossoMapa() {
   return '<button class="foto" data-z="mapas/falcao.jpg" data-t="Mapa do Falcão Azul"><img src="mapas/falcao_capa.jpg" alt="Mapa do Campori do clube Falcão Azul: parque, Uniões e caminho até o Portão G"><span>' + icon('magnifying-glass-plus') + 'Abrir o mapa</span></button>';
 }
 function parque() {
-  return h2('Nosso mapa') + caixa(nossoMapa()) +
+  return avisoAntigo() + h2('Nosso mapa') + caixa(nossoMapa()) +
     '<button class="botao" data-share="mapas/falcao.jpg">' + icon('share-network') + 'Compartilhar o mapa completo</button>' +
     '<p class="nota">Feito para o clube a partir dos mapas oficiais e das plantas da APS. O nosso acampamento e a nossa cozinha estão marcados; no parque, a posição é aproximada.</p>' +
     h2('Cada parte separada') + '<p class="nota">Toque para abrir. O ícone ao lado manda pelo WhatsApp ou outro aplicativo.</p>' + partes() +
@@ -55,9 +65,9 @@ function parque() {
     '<a class="portao" href="#entrada"><span class="letra">G</span><div><b>Entrar pelo Portão&nbsp;G</b><small>Triagem Norte antes, Rodoviária 8 depois. Ver o caminho</small></div>' + seta + '</a>' +
     caixa(lin('first-aid', 'Posto médico 2', 'Dentro da área da UCB, das 7h às 23h', '', '', 'r') +
       lin('first-aid', 'Posto médico 3, 24h', 'Na divisa da UCB com a USB, perto do Staff Camping', '', '', 'r')) +
-    h2('Mapas oficiais') + '<p class="nota">Toque para abrir. Use dois dedos, ou toque duas vezes, para dar zoom.</p>' +
+    h2('Mapas oficiais') + '<p class="nota">Toque para abrir, com zoom de dois dedos. O ícone ao lado compartilha.</p>' +
     caixa(MAPAS.filter(function (m) { return m[0] !== 'falcao'; }).map(function (m) {
-      return '<button class="lin mapa" data-z="mapas/' + m[0] + '.jpg" data-t="' + m[1] + '"><img src="mapas/m_' + m[0] + '.jpg" alt="" loading="lazy"><div><b>' + m[1] + '</b><small>' + m[2] + '</small></div>' + seta + '</button>';
+      return comEnvio('<button class="lin mapa" data-z="mapas/' + m[0] + '.jpg" data-t="' + m[1] + '"><img src="mapas/m_' + m[0] + '.jpg" alt="" loading="lazy"><div><b>' + m[1] + '</b><small>' + m[2] + '</small></div></button>', 'mapas/' + m[0] + '.jpg', m[1]);
     }).join('')) +
     h2('Achar loja ou comida') +
     '<div class="busca">' + icon('magnifying-glass') + '<input type="search" id="qm" aria-label="Buscar loja na EXPO ou nos quiosques" placeholder="Buscar (ex.: açaí)"></div><div id="rm"></div>' +

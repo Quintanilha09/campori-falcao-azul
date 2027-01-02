@@ -61,7 +61,7 @@ V.entrada=function(){
   passo('Triagem Norte','SP-326, km 431, acesso Rio das Pedras. Entrar na fila sem ultrapassar e receber o adesivo. A União vai identificada no vidro da frente.','Norte, Triagem')+
   passo('Portão G','Check-in dentro do ônibus, todos sentados. Só desce quem tiver pendência na secretaria.','Portão G, UCB')+
   passo('Rodoviária 8','Desembarcar e descarregar tudo em até 30 minutos. Depois o ônibus vazio vai para o pátio externo.','Rodoviárias 6, 7, 8 e depois Rodoviária 8, UCB')+'</ol>')+
- caixa(foto('mapas/entrada.jpg','Mapa da chegada com triagem Norte (1), Portão G (2) e Rodoviária 8 (3)'))+
+ caixa(foto('mapas/entrada.jpg','Mapa da chegada com triagem Norte (1), Portão G (2) e Rodoviária 8 (3)'))+'<button class="botao" data-share="mapas/entrada.jpg">'+icon('share-network')+'Compartilhar este mapa</button>'+
  '<p class="nota">Mapa oficial de trânsito, com os três pontos marcados por nós em rosa.</p>'+
  h2('Carro ou caminhão')+marcas(['<b>Não passa pela triagem</b>: seguir as placas direto ao <b>Portão G</b>','Check-in no portão e descarga em até 30 minutos','Depois, estacionar fora do parque, em frente ao Parque do Peão'],'check-circle-fill')+
  aviso('warning','Chegando depois das 18h','O veículo segue direto ao Portão G.')+
@@ -222,7 +222,7 @@ V.pontos=function(){
 /* baixar PDF */
 var PDF={manual:'Manual de Orientações - Campori 2027',boletim4:'Boletim Oficial 04-2026 - Campori 2027',boletim:'Boletim Oficial 02-2026 - Campori 2027',eventos:'Manual de Eventos - Campori 2027',camping:'Planta do acampamento APS',cozinha:'Planta das cozinhas APS',apostila:'Apostila de estudos - Campori 2027',portal:'Portal Falcão Azul - medidas'};
 var NO_APK=location.protocol=='file:',APK_NOVO=/CamporiApp\/\d+/.test(navigator.userAgent),PRONTO={};
-function botao(id){return PDF[id]?'<button class="botao baixar" data-baixar="'+id+'">'+icon('download-simple')+'Baixar PDF</button>':''}
+function botao(id){return PDF[id]?'<button class="botao baixar" data-baixar="'+id+'">'+icon('download-simple')+'Baixar PDF</button><button class="botao baixar" data-share="pdf/'+id+'.pdf">'+icon('share-network')+'Compartilhar</button>':''}
 function recado(t){var r=$('recado');if(r){clearTimeout(r.t);r.remove()}r=document.createElement('div');r.id='recado';r.setAttribute('role','status');document.body.appendChild(r);r.textContent=t;r.t=setTimeout(function(){r.remove()},5000)}
 function entregar(id){
  var f=PRONTO[id],nome=PDF[id]+'.pdf';
@@ -239,14 +239,15 @@ function baixar(id){
  recado('Preparando o PDF…');
  fetch('pdf/'+id+'.pdf').then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){PRONTO[id]=new File([b],PDF[id]+'.pdf',{type:'application/pdf'});var r=$('recado');if(r)r.remove();entregar(id)}).catch(function(){recado('Não deu para baixar agora. Abra o app com internet e tente de novo.')})}
 
-/* compartilhar o mapa: no Android pelo app 1.9, no iPhone pela própria página */
+/* compartilhar mapas e documentos: no Android pelo app 1.9, no iPhone pela própria página */
 function compartilhar(src){
- var c=COMP[src];if(!c)return;
- var arq=c.tipo=='pdf'?'pdf/mapa-'+c.id+'.pdf':src,nome=c.nome+'.'+c.tipo;
+ var c=COMP[src],m=/^pdf\/([a-z0-9]+)\.pdf$/.exec(src);
+ if(!c&&m&&PDF[m[1]])c={arq:src,nome:PDF[m[1]],tipo:'pdf'};
+ if(!c)return;
+ var arq=c.arq,nome=c.nome.replace(/\//g,'-')+'.'+c.tipo;
  if(NO_APK){
   if(APK>=7)location.href='app://compartilhar?f='+arq+'&n='+encodeURIComponent(nome);
-  else if(APK_NOVO){recado('Vou salvar em PDF. Para mandar direto, instale o app versão 1.9.');location.href='app://baixar?f=pdf/mapa-'+c.id+'.pdf&n='+encodeURIComponent(c.nome+'.pdf')}
-  else recado('Para compartilhar, instale a versão nova do app.');
+  else recado('Para compartilhar, instale o app 1.9. O deste celular é o antigo.');
   return}
  var manda=function(){
   var f=PRONTO[arq];
@@ -255,7 +256,7 @@ function compartilhar(src){
    navigator.share({files:[f]}).catch(function(e){if(e.name=='NotAllowedError')recado('Pronto. Toque em compartilhar mais uma vez.');else if(e.name!='AbortError')salvar()});
   else salvar()};
  if(PRONTO[arq])return manda();
- recado('Preparando o mapa…');
+ recado('Preparando o arquivo…');
  fetch(arq).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){PRONTO[arq]=new File([b],nome,{type:c.tipo=='pdf'?'application/pdf':'image/jpeg'});var r=$('recado');if(r)r.remove();manda()}).catch(function(){recado('Não deu para abrir o arquivo. Abra o app com internet e tente de novo.')})}
 
 function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
@@ -265,7 +266,7 @@ function busca(q){
  DOCS.forEach(function(d){d.x.forEach(function(x,i){var p=norm(x).indexOf(q);if(p<0||n>=40)return;n++;
   var a=Math.max(0,p-50);o+=lin('',d.t+', página '+(i+1),'…'+esc(x.substr(a,p-a))+'<mark>'+esc(x.substr(p,q.length))+'</mark>'+esc(x.substr(p+q.length,70))+'…','','#d/'+d.id+'/'+i)})});
  return o?caixa(o):aviso('magnifying-glass','Nada encontrado','Tente outra palavra, como forno ou barraca.')}
-V.docs=function(){return topo('Documentos','Os arquivos oficiais, com busca')+pag('<div class="busca">'+icon('magnifying-glass')+'<input type="search" id="q" aria-label="Buscar nos documentos" placeholder="Buscar (ex.: forno)" value="'+esc(get('q','')).replace(/"/g,'&quot;')+'"></div><div id="r">'+busca(get('q',''))+'</div>'+h2('Todos os documentos')+'<div class="docs">'+DOCS.map(function(d){return '<div class="doc"><a href="#d/'+d.id+'"><img src="'+d.p[0]+'" alt="" loading="lazy"><div><b>'+d.t+'</b><small>'+d.p.length+(d.p.length>1?' páginas':' página')+'</small></div></a>'+botao(d.id)+'</div>'}).join('')+'</div>')};
+V.docs=function(){return topo('Documentos','Os arquivos oficiais, com busca')+pag(avisoAntigo()+'<div class="busca">'+icon('magnifying-glass')+'<input type="search" id="q" aria-label="Buscar nos documentos" placeholder="Buscar (ex.: forno)" value="'+esc(get('q','')).replace(/"/g,'&quot;')+'"></div><div id="r">'+busca(get('q',''))+'</div>'+h2('Todos os documentos')+'<div class="docs">'+DOCS.map(function(d){return '<div class="doc"><a href="#d/'+d.id+'"><img src="'+d.p[0]+'" alt="" loading="lazy"><div><b>'+d.t+'</b><small>'+d.p.length+(d.p.length>1?' páginas':' página')+'</small></div></a>'+botao(d.id)+'</div>'}).join('')+'</div>')};
 V.d=function(id){var d=DOCS.filter(function(d){return d.id==id})[0];if(!d)return V.docs();
  return topo(d.t,'Toque numa página para ampliar',['#docs','Documentos'])+pag(botao(d.id)+'<div style="height:14px"></div>'+d.p.map(function(s,i){return '<div class="folha" id="p'+i+'">'+caixa(foto(s,'Página '+(i+1)))+'<p class="nota">Página '+(i+1)+' de '+d.p.length+'</p></div>'}).join(''))};
 
