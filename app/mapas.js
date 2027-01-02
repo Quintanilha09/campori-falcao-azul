@@ -1,6 +1,6 @@
 /* Mapas do parque (copiados do app oficial em 31/12/2026) e lojas da EXPO. */
 var MAPAS = [
-  ['falcao', 'Nosso mapa: Falcão Azul', 'O parque todo, com o nosso caminho', { w: 5088, h: 7296, base: 2160, t: 1024, n: [[1, 2544, 3648], [2, 5088, 7296]] }],
+  ['falcao', 'Nosso mapa: Falcão Azul', 'O parque, o nosso caminho e o nosso lote', { w: 5088, h: 13018, base: 2160, t: 1024, n: [[1, 2544, 6509], [2, 5088, 13018]] }],
   ['geral', 'Planta geral do VI Campori', 'Onde fica cada União', { w: 10800, h: 7670, base: 2160, t: 1024, n: [[1, 5400, 3835], [2, 10800, 7670]] }],
   ['instituicoes', 'Instituições e parceiros', 'Berrantão', { w: 7000, h: 9888, base: 2160, t: 1024, n: [[1, 3500, 4944], [2, 7000, 9888]] }],
   ['expo', 'EXPO Campori', 'Lojas por bloco e estande', { w: 7000, h: 9554, base: 2160, t: 1024, n: [[1, 3500, 4777], [2, 7000, 9554]] }],
@@ -31,7 +31,7 @@ function nossoMapa() {
 }
 function parque() {
   return h2('Nosso mapa') + caixa(nossoMapa()) +
-    '<p class="nota">Feito para o clube a partir dos mapas oficiais. As posições são aproximadas.</p>' +
+    '<p class="nota">Feito para o clube a partir dos mapas oficiais e das plantas da APS. O nosso acampamento e a nossa cozinha estão marcados; no parque, a posição é aproximada.</p>' +
     h2('Para a UCB, nossa União') +
     '<a class="portao" href="#entrada"><span class="letra">G</span><div><b>Entrar pelo Portão&nbsp;G</b><small>Triagem Norte antes, Rodoviária 8 depois. Ver o caminho</small></div>' + seta + '</a>' +
     caixa(lin('first-aid', 'Posto médico 2', 'Dentro da área da UCB, das 7h às 23h', '', '', 'r') +
