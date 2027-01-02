@@ -43,6 +43,7 @@ V.inicio=function(){
  var tempo=DATAS.map(function(d){var cl=d[0]<h?'foi':(!prox&&(prox=true)?'prox':'');return '<li class="'+cl+'"><time datetime="'+d[0]+'">'+d[1]+'<small>'+d[2]+'</small></time><a href="#roteiro/'+d[0].slice(-2)+'"><div>'+d[3]+(d[4]?'<em>'+d[4]+'</em>':'')+'</div>'+seta+'</a></li>'}).join('');
  var at=function(i,n,t,href){return '<a class="atalho" href="#'+href+'">'+icon(i+'-duotone')+'<b>'+n+'</b><span>'+t+'</span></a>'};
  return capa+pag('<div id="webslot"></div>'+
+ '<a class="portao" href="#entrada"><span class="letra">G</span><div><b>Entrar pelo Portão&nbsp;G</b><small>Ônibus passa antes na triagem Norte. Ver o caminho</small></div>'+seta+'</a>'+
  caixa(lin('check-square','Roteiro do clube','O que fazer em cada dia do Campori','','#roteiro','o'))+
  caixa(lin('warning','Boletim 4: o que mudou','Chegada, horários, saúde e saída','','#novo','o'))+
  h2('Nossas datas (edição Alpha)')+caixa('<ul class="tempo">'+tempo+'</ul>')+
@@ -50,6 +51,21 @@ V.inicio=function(){
  h2('Nunca esquecer')+caixa(lin('users-three','Desbravador nunca anda sozinho')+lin('book-open','Bíblia em todos os programas','Há inspeção surpresa')+lin('cloud-rain','Capa de chuva sempre junto')+lin('drop','Beber água, usar boné e protetor solar')+lin('identification-badge','Não perder a pulseira','Outra custa R$ 50')+lin('sign-out','Ninguém sai do estádio durante a programação'))+
  h2('Mais')+caixa(lin('map-trifold','Mapas do parque','Portões, postos médicos, ônibus e lojas','','#areas')+lin('trophy','Ver a pontuação','5.000 pontos mais 550 de bônus','','#pontos','o')+lin('map-pin','Local','Parque do Peão, Rodovia SP 326, km 428, Barretos/SP'))+
  caixa('<div class="miolo"><b>Atualizações</b><p>Versão '+VERSAO+'. Com internet, o aplicativo se atualiza sozinho ao abrir.</p>'+NOVIDADE+'<a class="botao" href="app://atualizar">'+icon('arrows-clockwise')+'Procurar atualização agora</a></div>'))};
+
+/* como entrar no parque: a UCB entra pela triagem Norte, Portão G e Rodoviária 8 */
+V.entrada=function(){
+ var passo=function(t,s,placa){return '<li><div><b>'+t+'</b><small>'+s+'</small>'+(placa?'<em>Placa: '+placa+'</em>':'')+'</div></li>'};
+ var h='<div class="portao"><span class="letra">G</span><div><b>Entrar pelo Portão&nbsp;G</b><small>UCB, terça 05/01, da 0h às 18h</small></div></div>'+
+ h2('Ônibus: por onde ir')+caixa('<ol class="caminho">'+
+  passo('Triagem Norte','SP-326, km 431, acesso Rio das Pedras. Entrar na fila sem ultrapassar e receber o adesivo. A União vai identificada no vidro da frente.','Norte, Triagem')+
+  passo('Portão G','Check-in dentro do ônibus, todos sentados. Só desce quem tiver pendência na secretaria.','Portão G, UCB')+
+  passo('Rodoviária 8','Desembarcar e descarregar tudo em até 30 minutos. Depois o ônibus vazio vai para o pátio externo.','Rodoviárias 6, 7, 8 e depois Rodoviária 8, UCB')+'</ol>')+
+ caixa(foto('mapas/entrada.jpg','Mapa da chegada com triagem Norte (1), Portão G (2) e Rodoviária 8 (3)'))+
+ '<p class="nota">Mapa oficial de trânsito, com os três pontos marcados por nós em rosa.</p>'+
+ h2('Carro ou caminhão')+marcas(['<b>Não passa pela triagem</b>: seguir as placas direto ao <b>Portão G</b>','Check-in no portão e descarga em até 30 minutos','Depois, estacionar fora do parque, em frente ao Parque do Peão'],'check-circle-fill')+
+ aviso('warning','Chegando depois das 18h','O veículo segue direto ao Portão G.')+
+ h2('Saída, domingo 10/01')+marcas(['Veículos entram a partir das 8h','Ônibus: fila a partir da triagem, depois <b>Portão G</b> e <b>Rodoviária 8</b>, os mesmos da chegada','Carros e caminhões: direto pelo Portão G'],'check-circle-fill');
+ return topo('Como entrar','Portão G, Rodoviária 8',['#inicio','Início'])+pag(h)};
 
 /* boletim 4 */
 V.novo=function(){
@@ -242,7 +258,7 @@ function show(){
  if(!V[tab])tab='inicio';
  $('m').innerHTML=V[tab](p[1]);
  var w=window.WEBBOX;if(w&&$('webslot'))$('webslot').appendChild(w);
- var ativo=tab=='pontos'||tab=='novo'||tab=='roteiro'?'inicio':tab=='d'?'docs':tab;
+ var ativo=tab=='pontos'||tab=='novo'||tab=='roteiro'||tab=='entrada'?'inicio':tab=='d'?'docs':tab;
  $('n').innerHTML=MENU.map(function(m){var on=m[0]==ativo;return '<a href="#'+m[0]+'"'+(on?' class="on" aria-current="page"':'')+'><i>'+icon(m[1]+(on?'-fill':''))+'</i>'+m[2]+'</a>'}).join('');
  window.scrollTo(0,guardaY||0);guardaY=null;
  if(tab=='d'&&p[2]){var go=function(){var el=$('p'+p[2]);if(el)el.scrollIntoView()};setTimeout(go,100);setTimeout(go,600)}}

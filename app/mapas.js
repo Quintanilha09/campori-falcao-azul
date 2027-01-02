@@ -26,10 +26,8 @@ function lojas(q) {
 }
 function parque() {
   return h2('Para a UCB, nossa União') +
-    caixa(lin('bus', 'Ônibus: triagem Norte', 'SP-326, km 431, acesso Rio das Pedras', '', '#novo') +
-      lin('sign-out', 'Entrar e sair pelo Portão G', 'A saída de domingo é pelo mesmo portão') +
-      lin('map-pin', 'Rodoviária 8', 'Desembarque na chegada e embarque na saída') +
-      lin('first-aid', 'Posto médico 2', 'Dentro da área da UCB, das 7h às 23h', '', '', 'r') +
+    '<a class="portao" href="#entrada"><span class="letra">G</span><div><b>Entrar pelo Portão&nbsp;G</b><small>Triagem Norte antes, Rodoviária 8 depois. Ver o caminho</small></div>' + seta + '</a>' +
+    caixa(lin('first-aid', 'Posto médico 2', 'Dentro da área da UCB, das 7h às 23h', '', '', 'r') +
       lin('first-aid', 'Posto médico 3, 24h', 'Na divisa da UCB com a USB, perto do Staff Camping', '', '', 'r')) +
     h2('Mapas') + '<p class="nota">Toque para abrir. Use dois dedos, ou toque duas vezes, para dar zoom.</p>' +
     caixa(MAPAS.map(function (m) {

@@ -4,9 +4,9 @@ var ROTEIRO = {
  '04': { sem: 'seg', nome: 'Segunda', titulo: 'Antes de sair', itens: [
   [480, 'Até hoje', 'Trocar nomes no SGC', 'Último dia da edição Alpha.'],
   [600, 'Antes de viajar', 'Conferir a lista do que levar', 'Documentos, acampamento, cozinha e uniformes A (gala), B (do Clube) e C (da Associação) completos.', ['#lista', 'Abrir a lista']],
-  [720, 'Antes de viajar', 'Combinar a chegada com o motorista', 'Triagem Norte, Portão G, Rodoviária 8. A saída é pelos mesmos.']] },
+  [720, 'Antes de viajar', 'Combinar a chegada com o motorista', 'Triagem Norte, Portão G, Rodoviária 8. A saída é pelos mesmos.', ['#entrada', 'Mostrar o caminho ao motorista']]] },
  '05': { sem: 'ter', nome: 'Terça', titulo: 'Chegada e montagem', mercado: '8h às 19h30', itens: [
-  [0, '0h às 18h', 'Chegada ao Parque do Peão', 'Ônibus: triagem Norte (SP-326, km 431, acesso Rio das Pedras), check-in no Portão G, descarga na Rodoviária 8 em até 30 minutos. Carros e caminhões vão direto ao Portão G.', ['#novo', 'Detalhes da chegada']],
+  [0, '0h às 18h', 'Chegada ao Parque do Peão', 'Ônibus: triagem Norte (SP-326, km 431, acesso Rio das Pedras), check-in no Portão G, descarga na Rodoviária 8 em até 30 minutos. Carros e caminhões vão direto ao Portão G.', ['#entrada', 'Ver o caminho até o Portão G']],
   [60, 'Na chegada', 'Entregar os documentos e receber o Kit Campori', 'Pulseiras, crachás da diretoria e o informativo com a programação e o rodízio de cada dia.'],
   [120, 'Ao longo do dia', 'Montar acampamento, cozinha e portal', 'Acampamento pronto para a abertura vale 10 pontos.', ['#areas/acampamento', 'Ver as medidas']],
   [1200, 'Noite', 'Abertura, com fogos', 'Levar Bíblia, capa de chuva e abafador para quem é sensível a barulho.']],
