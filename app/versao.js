@@ -1,2 +1,2 @@
-var VERSAO="25 de 01/01/2027";
-var NOVIDADE="<p><b>Novidade:</b> entrada da UCB em destaque no Início: Portão G, por onde o ônibus vai e o mapa marcado.</p>";
+var VERSAO="26 de 02/01/2027";
+var NOVIDADE="<p><b>Novidade:</b> nosso mapa do Campori, com o caminho até o Portão G, no Início e em Mapas.</p>";

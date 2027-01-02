@@ -44,6 +44,7 @@ V.inicio=function(){
  var at=function(i,n,t,href){return '<a class="atalho" href="#'+href+'">'+icon(i+'-duotone')+'<b>'+n+'</b><span>'+t+'</span></a>'};
  return capa+pag('<div id="webslot"></div>'+
  '<a class="portao" href="#entrada"><span class="letra">G</span><div><b>Entrar pelo Portão&nbsp;G</b><small>Ônibus passa antes na triagem Norte. Ver o caminho</small></div>'+seta+'</a>'+
+ h2('Nosso mapa')+caixa(nossoMapa())+
  caixa(lin('check-square','Roteiro do clube','O que fazer em cada dia do Campori','','#roteiro','o'))+
  caixa(lin('warning','Boletim 4: o que mudou','Chegada, horários, saúde e saída','','#novo','o'))+
  h2('Nossas datas (edição Alpha)')+caixa('<ul class="tempo">'+tempo+'</ul>')+

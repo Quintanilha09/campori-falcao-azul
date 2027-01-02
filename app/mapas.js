@@ -1,5 +1,6 @@
 /* Mapas do parque (copiados do app oficial em 31/12/2026) e lojas da EXPO. */
 var MAPAS = [
+  ['falcao', 'Nosso mapa: Falcão Azul', 'O parque todo, com o nosso caminho', { w: 5088, h: 7296, base: 2160, t: 1024, n: [[1, 2544, 3648], [2, 5088, 7296]] }],
   ['geral', 'Planta geral do VI Campori', 'Onde fica cada União', { w: 10800, h: 7670, base: 2160, t: 1024, n: [[1, 5400, 3835], [2, 10800, 7670]] }],
   ['instituicoes', 'Instituições e parceiros', 'Berrantão', { w: 7000, h: 9888, base: 2160, t: 1024, n: [[1, 3500, 4944], [2, 7000, 9888]] }],
   ['expo', 'EXPO Campori', 'Lojas por bloco e estande', { w: 7000, h: 9554, base: 2160, t: 1024, n: [[1, 3500, 4777], [2, 7000, 9554]] }],
@@ -24,13 +25,19 @@ function lojas(q) {
   QUIOSQUES.forEach(function (l) { if (norm(l[0]).indexOf(q) >= 0) o += lin('cooking-pot', l[0], 'Quiosque ' + l[1] + ', estande ' + l[2], '', '', 'o'); });
   return o ? caixa(o) : aviso('magnifying-glass', 'Nada encontrado', 'Tente parte do nome, como açaí ou seven.');
 }
+/* Mapa desenhado para o clube: em destaque no Início e em Mapas. */
+function nossoMapa() {
+  return '<button class="foto" data-z="mapas/falcao.jpg" data-t="Mapa do Falcão Azul"><img src="mapas/falcao_capa.jpg" alt="Mapa do Campori do clube Falcão Azul: parque, Uniões e caminho até o Portão G"><span>' + icon('magnifying-glass-plus') + 'Abrir o mapa</span></button>';
+}
 function parque() {
-  return h2('Para a UCB, nossa União') +
+  return h2('Nosso mapa') + caixa(nossoMapa()) +
+    '<p class="nota">Feito para o clube a partir dos mapas oficiais. As posições são aproximadas.</p>' +
+    h2('Para a UCB, nossa União') +
     '<a class="portao" href="#entrada"><span class="letra">G</span><div><b>Entrar pelo Portão&nbsp;G</b><small>Triagem Norte antes, Rodoviária 8 depois. Ver o caminho</small></div>' + seta + '</a>' +
     caixa(lin('first-aid', 'Posto médico 2', 'Dentro da área da UCB, das 7h às 23h', '', '', 'r') +
       lin('first-aid', 'Posto médico 3, 24h', 'Na divisa da UCB com a USB, perto do Staff Camping', '', '', 'r')) +
-    h2('Mapas') + '<p class="nota">Toque para abrir. Use dois dedos, ou toque duas vezes, para dar zoom.</p>' +
-    caixa(MAPAS.map(function (m) {
+    h2('Mapas oficiais') + '<p class="nota">Toque para abrir. Use dois dedos, ou toque duas vezes, para dar zoom.</p>' +
+    caixa(MAPAS.filter(function (m) { return m[0] !== 'falcao'; }).map(function (m) {
       return '<button class="lin mapa" data-z="mapas/' + m[0] + '.jpg" data-t="' + m[1] + '"><img src="mapas/m_' + m[0] + '.jpg" alt="" loading="lazy"><div><b>' + m[1] + '</b><small>' + m[2] + '</small></div>' + seta + '</button>';
     }).join('')) +
     h2('Achar loja ou comida') +
